@@ -445,7 +445,7 @@ const PROS=[
    ['2 h',`Couper la pâte en ${r.n} pâtons de ${g(r.w)} g, les poser sur une plaque saupoudrée de semoule, couvrir de film. Préparer la garniture.`,120],
    ['Façonnage','Écraser du centre vers le bord pour pousser l\'air dans la croûte, étirer, retourner, retirer l\'excès de farine. Sauce tomate et garniture.',10]
   ]},
- {id:'vito',nom:'Pâte double fermentation au poolish',tile:'Double fermentation',auteur:'Vito Iacopelli',style:'Napolitaine',yt:'https://www.youtube.com/results?search_query=Vito+Iacopelli+Next+Level+Pizza+Dough+Double+Ferment+Poolish',
+ {id:'vito',miel:1,nom:'Pâte double fermentation au poolish',tile:'Double fermentation',auteur:'Vito Iacopelli',style:'Napolitaine',yt:'https://www.youtube.com/results?search_query=Vito+Iacopelli+Next+Level+Pizza+Dough+Double+Ferment+Poolish',
   src:[['Reprise de la recette (Elle & Pear)','https://www.elleandpear.com/?p=7394'],['Reprise de la recette','https://cooking-2td.pages.dev/vito-pizza-dough.html']],
   grams:'Poolish : 300 g d\'eau, 300 g de farine, 3 à 5 g de levure, 3 à 5 g de miel. Pâte : le poolish + 400 g d\'eau, 700 g de farine 00, 30 g de sel (10 g d\'huile d\'olive dans une version).',
   notes:'Vidéo « Next Level Pizza Dough | Double Ferment + Poolish ». Environ 20 h au total d\'après une reprise ; la répartition exacte des temps est à vérifier dans la vidéo. Farine Caputo Pizzeria 00 conseillée. Environ 5 pizzas de 30 cm.',
@@ -555,7 +555,7 @@ function calc(){
   if(pref==='biga'&&!manual) py=Math.max(py,0);
   pf={f:pf_f,w:pf_w,y:py,pyPct:pyFresh*FACT[lev]};
  }
- cur={r,lv,pf,H,note,manual,titre:cur.titre,mineId:cur.mineId,steps:cur.steps};
+ cur={r,lv,pf,H,note,manual,titre:cur.titre,mineId:cur.mineId,steps:cur.steps};$('lev').dataset.prev=lev;
  render();
 }
 
@@ -594,7 +594,7 @@ function render(){
  // planning
  const S=[],ets=curStyle().etapes;
  if(ets&&$('quand').value==='libre')S.push(...ets(r));else{
- if(pf)S.push([`Avant : ${hm(num('prefH'))}`,`${r.pref==='biga'?'Biga':'Poolish'} : mélanger farine, eau et levure, laisser à ${g(num('prefT'))} °C.`,num('prefH')*60]);
+ if(pf)S.push([`Avant : ${hm(num('prefH'))}`,`${r.pref==='biga'?'Biga':'Poolish'} : mélanger ${curStyle().miel&&r.sugar?'l\'eau, le miel et la levure, puis la farine':'farine, eau et levure'}, laisser à ${g(num('prefT'))} °C.`,num('prefH')*60]);
  if(lv)S.push(['4–6 h','Rafraîchir le levain et l\'utiliser au pic d\'activité.',300]);
  S.push(['15 min',pf?'Pétrir le préferment avec le reste de l\'eau et de la farine, puis le sel et l\'huile.':'Dissoudre la levure dans l\'eau, ajouter la farine, puis le sel et l\'huile. Pétrir jusqu\'à pâte lisse.',15]);
  const amb=num('ambH'),fr=num('frigoH');
@@ -649,6 +649,7 @@ $('style').addEventListener('change',e=>applyStyle(e.target.value));
 $('tiles').addEventListener('click',e=>{const b=e.target.closest('[data-st]');if(!b)return;const id=b.dataset.st;$('style').value=id;if(id)applyStyle(id);else{cur.titre=null;cur.mineId=null;$('adv').open=true;calc()}});
 $('tiles').addEventListener('keydown',e=>{if(!/Arrow(Left|Right|Up|Down)/.test(e.key))return;const bs=[...$('tiles').querySelectorAll('.tile')],i=bs.indexOf(document.activeElement);if(i<0)return;e.preventDefault();const j=(i+(/Right|Down/.test(e.key)?1:-1)+bs.length)%bs.length;bs[j].click();$('tiles').querySelectorAll('.tile')[j].focus()});
 $('f').addEventListener('input',e=>{const id=e.target.id;
+ if(id==='lev'&&$('levPct').value!==''){const a=$('lev').dataset.prev,b=$('lev').value;if(FACT[a]&&FACT[b])$('levPct').value=Math.round(num('levPct')/FACT[a]*FACT[b]*100)/100;else $('levPct').value=''}
  if(id==='w')$('taille').value='libre';
  if(['ambH','frigoH','ambT'].includes(id))$('quand').value='libre';
  if(id==='levPct'&&$('quand').value!=='libre'){}
@@ -657,7 +658,6 @@ $('f').addEventListener('input',e=>{const id=e.target.id;
 $('f').addEventListener('change',e=>{const id=e.target.id;
  if(id==='taille'){showDims();sizeW()}
  if(id==='quand'){timeSet();if($('quand').value!=='libre')$('levPct').value=''}
- if(id==='lev'&&$('style').value.startsWith('pro:'))$('levPct').value='';
  calc()});
 $('f').addEventListener('submit',e=>e.preventDefault());
 
@@ -667,7 +667,7 @@ function recipeText(){
  const {r,lv,pf}=cur;const L=[$('rTitre').textContent,`${r.n} pâtons de ${g(r.w)} g · hydratation ${g(num('hyd'))} %`,'',
  `Farine : ${g(r.flour)} g`,`Eau : ${g(r.water)} g`,`Sel : ${g(r.salt)} g`];
  if(lv)L.push(`Levain : ${g(lv.m)} g`);else L.push(`${NOM[r.lev]} : ${g(r.yeast+(pf&&!cur.manual?pf.y:0))} g`);
- if(r.oil)L.push(`Huile : ${g(r.oil)} g`);if(r.sugar)L.push(`Sucre / malt : ${g(r.sugar)} g`);
+ if(r.oil)L.push(`Huile : ${g(r.oil)} g`);if(r.sugar)L.push(`${curStyle().miel?'Miel (dans le poolish)':'Sucre / malt'} : ${g(r.sugar)} g`);
  if(pf)L.push('',`${r.pref==='biga'?'Biga':'Poolish'} : ${g(pf.f)} g farine, ${g(pf.w)} g eau, ${g(pf.y)} g levure`);
  L.push('','Planning :',...[...$('steps').children].map(li=>'- '+li.innerText.replace('\n',' : ')));
  return L.join('\n');
