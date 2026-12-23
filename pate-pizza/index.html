@@ -1,0 +1,1041 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Calculateur de pâte à pizza</title>
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#c8231c">
+<meta name="mobile-web-app-capable" content="yes">
+<link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/icon-192.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;
+--bg:light-dark(#ffffff,#141110);--ink:light-dark(#1c1716,#f3eeea);--mute:light-dark(#6b625e,#aaa19b);
+--red:#c8231c;--red2:light-dark(#a51a14,#e0453d);--basil:light-dark(#2d7a35,#5cb465);
+--card:light-dark(#f6f2ef,#201b19);--line:light-dark(#e3dbd6,#3a322e);--field:light-dark(#fff,#191514)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Archivo Black",Inter,sans-serif;font-weight:400;line-height:1.05;margin:0}
+h1{font-size:clamp(32px,6vw,52px)}h2{font-size:clamp(26px,4vw,36px);margin-bottom:12px}h3{font-size:19px}
+.wrap{max-width:1240px;margin:0 auto;padding:0 20px}
+header{background:var(--red);color:#fff;padding:28px 0 26px}
+header p{margin:8px 0 0;max-width:62ch;color:#ffe9e6}
+nav{display:flex;gap:6px;flex-wrap:wrap;margin-top:18px}
+nav a{color:#fff;text-decoration:none;font-weight:600;padding:8px 14px;border:1.5px solid #ffffff80;border-radius:99px}
+nav a:hover{background:#ffffff22}
+section{padding:36px 0}
+.calc{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.05fr);gap:28px;align-items:start}
+@media(max-width:860px){.calc{grid-template-columns:minmax(0,1fr)}}
+details#adv{margin-top:20px;border-top:1.5px solid var(--line);padding-top:6px}
+summary{cursor:pointer;font-weight:700;min-height:44px;display:flex;align-items:center;color:var(--red2)}
+.g2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+@media(max-width:480px){.g2{grid-template-columns:minmax(0,1fr)}}
+.g2 label{font-size:15px;color:var(--ink);font-weight:600}
+/* vignettes */
+.sr{position:absolute!important;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.lbl{display:block;font-size:15px;font-weight:600;margin-bottom:6px}
+.tiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(128px,1fr));gap:10px}
+.tile{display:flex;flex-direction:column;align-items:stretch;gap:2px;padding:8px 8px 10px;border-radius:14px;border:2px solid transparent;background:var(--card);text-align:left;min-height:0}
+.tile svg{width:100%;height:auto;display:block;border-radius:10px;background:light-dark(#efe6df,#2a2321)}
+.tile b{font-size:14px;line-height:1.2;margin-top:6px}
+.tile small{font-size:12.5px;color:var(--mute);line-height:1.25;font-weight:400}
+.tile[aria-checked=true]{border-color:var(--red);background:light-dark(#fdeceb,#3a1e1c)}
+.tile:hover{border-color:var(--line)}.tile[aria-checked=true]:hover{border-color:var(--red)}
+.tiles .sep{grid-column:1/-1;font-size:13.5px;color:var(--mute);font-weight:600;margin-top:4px}
+.tiles{scroll-margin-top:8px}
+@media(max-width:480px){.tiles{grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}.tile{padding:5px 5px 8px}.tile small{display:none}.tile b{font-size:12.5px}}
+.card>svg{width:100%;height:auto;border-radius:10px;background:light-dark(#efe6df,#2a2321)}
+fieldset{border:0;margin:0 0 18px;padding:0}
+legend{font-weight:700;font-size:15px;margin-bottom:8px;padding:0}
+.g{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px}
+label{display:block;font-size:13.5px;color:var(--mute);font-weight:500}
+input,select,textarea{display:block;width:100%;font:16px Inter,sans-serif;color:var(--ink);background:var(--field);border:1.5px solid var(--line);border-radius:10px;padding:10px 12px;min-height:44px;margin-top:4px}
+textarea{min-height:90px;resize:vertical}
+input:focus,select:focus,textarea:focus,button:focus-visible,a:focus-visible{outline:3px solid var(--red2);outline-offset:1px}
+.unit{position:relative}.unit span{position:absolute;right:12px;bottom:11px;color:var(--mute);font-size:14px;pointer-events:none}
+.unit input{padding-right:42px}
+.chk{display:flex;align-items:center;gap:8px;color:var(--ink);font-size:15px;min-height:44px}
+.chk input{width:22px;min-height:22px;height:22px;margin:0;accent-color:var(--red)}
+button{font:600 15px Inter,sans-serif;min-height:44px;padding:10px 16px;border-radius:10px;border:1.5px solid var(--line);background:var(--field);color:var(--ink);cursor:pointer}
+button.p{background:var(--red);border-color:var(--red);color:#fff}
+button.p:hover{background:var(--red2)}
+button:disabled{opacity:.5;cursor:default}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.res{background:var(--card);border-radius:16px;padding:22px;position:sticky;top:12px}
+@media(max-width:860px){.res{position:static}}
+.balls{display:flex;flex-wrap:wrap;gap:6px;margin:4px 0 16px}
+.balls svg{width:38px;height:30px}
+.big{display:grid;grid-template-columns:repeat(auto-fit,minmax(118px,1fr));gap:10px;margin-bottom:16px}
+.big div{background:var(--bg);border-radius:12px;padding:12px 14px}
+.big b{display:block;white-space:nowrap;font:400 28px/1.1 "Archivo Black",sans-serif}
+.big small{color:var(--mute);font-size:13.5px}
+.big .hl b{color:var(--red2)}
+table{width:100%;border-collapse:collapse;font-size:15px;margin-bottom:14px}
+th,td{text-align:left;padding:7px 6px;border-bottom:1px solid var(--line)}
+th{font-size:13.5px;color:var(--mute);font-weight:600}
+td.n,th.n{text-align:right;font-variant-numeric:tabular-nums}
+.steps{list-style:none;padding:0;margin:0}
+.steps li{display:grid;grid-template-columns:86px minmax(0,1fr);gap:10px;padding:8px 0;border-bottom:1px solid var(--line);font-size:15px}
+.steps li b{color:var(--red2)}
+.note{font-size:13.5px;color:var(--mute);margin:10px 0 0}
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:14px}
+.card{background:var(--card);border-radius:14px;padding:16px;display:flex;flex-direction:column;gap:8px}
+.card p{margin:0;font-size:14.5px;color:var(--mute)}
+.tags{display:flex;flex-wrap:wrap;gap:6px}
+.tags span{font-size:13px;background:var(--bg);border-radius:99px;padding:3px 10px}
+.card a{color:var(--red2);font-size:14px;overflow-wrap:anywhere}
+.tabs{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:16px}
+.tabs button[aria-selected=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.band{background:var(--card)}
+.imp{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:24px}
+@media(max-width:860px){.imp{grid-template-columns:minmax(0,1fr)}}
+.guide{background:var(--card);border-radius:12px;padding:4px 14px 10px;margin-top:12px}
+.guide summary{min-height:44px;display:flex;align-items:center;font-weight:700;cursor:pointer;color:var(--red2)}
+.guide ol{margin:4px 0 8px;padding-left:22px;font-size:15px}.guide li{margin:3px 0}
+.gt{margin:8px 0 0;font-weight:600;font-size:14.5px}
+[hidden]{display:none!important}
+.filebtn{display:inline-flex;align-items:center;gap:8px;font-size:14px;color:var(--ink)}
+.btnlink{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:0 18px;border-radius:999px;background:var(--red);color:#fff;font-weight:600;text-decoration:none}
+.ytopen{display:inline-flex;align-items:center;min-height:44px;color:var(--red2);font-weight:600}
+dialog{max-height:calc(100dvh - 24px);overflow:auto;border:0;border-radius:16px;padding:22px;width:min(520px,calc(100vw - 24px));background:var(--bg);color:var(--ink);box-shadow:0 20px 60px #0005}
+dialog::backdrop{background:#0007}
+.stars{display:flex;flex-direction:row-reverse;justify-content:flex-end;gap:2px;margin:0 0 10px}
+.stars legend{width:100%;font-weight:600;font-size:15px;margin-bottom:2px}
+.stars input{position:absolute;opacity:0;width:1px;height:1px}
+.stars label{font-size:34px;line-height:1;color:var(--line);cursor:pointer;padding:4px;min-width:44px;min-height:44px;display:flex;align-items:center;justify-content:center}
+.stars input:checked~label,.stars label:hover,.stars label:hover~label{color:#e0a100}
+.stars input:focus-visible+label{outline:3px solid var(--red2);border-radius:8px}
+.st{color:#e0a100;letter-spacing:1px}.st i{color:var(--line);font-style:normal}
+.grp{grid-column:1/-1;margin:14px 0 0;display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 12px}
+.grp h3{font-size:20px}.grp p{margin:0;font-size:14px;color:var(--red2);font-weight:600}
+.ref,.tags .ref{background:var(--red);color:#fff!important;font-weight:600}
+.card.isref{outline:2px solid var(--red)}
+.hist{font-size:14px}.hist img{width:72px;height:72px;object-fit:cover;border-radius:8px;display:block;margin-top:4px}
+.card>img.ph{width:100%;aspect-ratio:4/3;object-fit:cover;border-radius:10px}.hist summary{cursor:pointer;min-height:36px;display:flex;align-items:center;font-weight:600}
+.hist ul{list-style:none;padding:0;margin:0}.hist li{border-top:1px solid var(--line);padding:6px 0;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px;align-items:start}
+.hist li button{min-height:36px;padding:4px 10px;font-size:13px}
+.tmset{margin-top:18px;padding-top:14px;border-top:1.5px solid var(--line)}
+.tmset h3{margin-bottom:8px}
+.tmbar{position:sticky;top:0;z-index:6;background:var(--ink);color:var(--bg);padding:12px 0 10px;box-shadow:0 6px 20px #0003}
+.tmbar button{background:transparent;color:var(--bg);border-color:#ffffff55}
+.tmbar button.p{background:var(--red);border-color:var(--red);color:#fff}
+.tmtop{display:flex;flex-wrap:wrap;gap:8px 20px;justify-content:space-between;align-items:flex-end;margin-bottom:8px}
+.tmnow{display:flex;flex-direction:column;min-width:0;flex:1 1 260px}
+.tmnow small,.tmclock small{opacity:.75;font-size:13.5px}
+.tmnow b{font:400 22px/1.15 "Archivo Black",sans-serif}
+.tmnow span{font-size:14.5px;opacity:.9}
+.tmclock{display:flex;flex-direction:column;align-items:flex-end;text-align:right}
+.tmclock b{font:400 34px/1 "Archivo Black",sans-serif;font-variant-numeric:tabular-nums}
+.tmprog{height:6px;background:#ffffff30;border-radius:99px;overflow:hidden;margin-bottom:10px}
+.tmprog div{height:100%;background:var(--red);width:0}
+.tmall summary{color:inherit;cursor:pointer;min-height:40px;display:flex;align-items:center;font-weight:600;font-size:14.5px}
+.tmall ol{list-style:none;padding:0;margin:0;font-size:14px;max-height:40vh;overflow:auto}
+.tmall li{display:grid;grid-template-columns:110px minmax(0,1fr);gap:8px;padding:5px 0;border-top:1px solid #ffffff25}
+.tmall li.done{opacity:.5;text-decoration:line-through}.tmall li.now{color:#ffb4ad;font-weight:700}
+.tmbar.ring{animation:ring 1s 6}
+@keyframes ring{50%{background:var(--red)}}
+@media (prefers-reduced-motion:reduce){.tmbar.ring{animation:none;outline:4px solid var(--red)}}
+.msg{font-size:14.5px;margin-top:10px;min-height:1.4em}
+.msg.err{color:var(--red2)}
+.src a{display:block;color:var(--red2);font-size:14px;overflow-wrap:anywhere}
+.drop{border:2px dashed var(--line);border-radius:14px;padding:18px;text-align:center}
+.drop img{max-width:100%;max-height:220px;border-radius:10px;margin-top:10px}
+footer{background:var(--red);color:#ffe9e6;padding:22px 0;font-size:14px}
+.raccourci{margin-bottom:14px}.raccourci summary{cursor:pointer;min-height:44px;display:flex;align-items:center;font-weight:700;color:#fff}.raccourci ol{margin:4px 0 8px;padding-left:22px}.raccourci .gt{color:#fff}
+[hidden]{display:none!important}
+.toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 18px;border-radius:99px;font-weight:600;font-size:15px;z-index:9}
+@media (prefers-reduced-motion:no-preference){.card,button{transition:background .15s}}
+</style>
+</head>
+<body>
+<header>
+ <div class="wrap">
+  <h1>Calculateur de pâte à pizza</h1>
+  <p>Choisissez votre pizza, la taille et quand vous voulez manger : les quantités et les étapes s'affichent tout de suite.</p>
+  <nav><a href="#calcul">Calculer</a><a href="#recettes">Recettes</a><a href="#importer">Importer une recette</a></nav>
+ </div>
+</header>
+
+<div class="tmbar" id="tmBar" hidden role="region" aria-label="Minuteur en cours">
+ <div class="wrap">
+  <div class="tmtop">
+   <div class="tmnow"><small id="tmStepN"></small><b id="tmStep"></b><span id="tmTxt"></span></div>
+   <div class="tmclock"><b id="tmLeft" aria-live="off"></b><small id="tmNext"></small></div>
+  </div>
+  <div class="tmprog"><div id="tmProg"></div></div>
+  <div class="row">
+   <button type="button" class="p" id="tmDone">Étape terminée</button>
+   <button type="button" id="tmPlus">+10 min</button>
+   <button type="button" id="tmCopy">Copier les horaires</button>
+   <button type="button" id="tmStop">Arrêter</button>
+  </div>
+  <details class="tmall"><summary>Tout le planning</summary><ol id="tmList"></ol></details>
+ </div>
+</div>
+<main>
+<section id="calcul"><div class="wrap calc">
+<form id="f" autocomplete="off">
+  <div class="g2">
+   <div style="grid-column:1/-1"><span class="lbl" id="lblStyle">Quelle pizza ?</span><div class="tiles" id="tiles" role="radiogroup" aria-labelledby="lblStyle"></div><label for="style" class="sr">Style de pizza</label><select id="style" class="sr" tabindex="-1" aria-hidden="true"></select></div>
+   <div><label for="n">Combien ?</label><input id="n" type="number" min="1" max="200" step="1" value="4" inputmode="numeric"></div>
+   <div><label for="taille">Taille</label><select id="taille">
+    <optgroup label="Pizzas rondes"><option value="r26">Petite ronde 26 cm</option><option value="r30" selected>Moyenne ronde 30 cm (Ooni 12″)</option><option value="r33">Grande ronde 33 cm</option><option value="r40">Très grande ronde 40 cm (Ooni 16″)</option></optgroup>
+    <optgroup label="Plaques"><option value="p30x40">Plaque 30 × 40 cm</option><option value="p40x60">Grande plaque 40 × 60 cm</option><option value="p25x35">Moule Detroit 25 × 35 cm</option><option value="perso">Plaque sur mesure…</option></optgroup>
+    <option value="libre">Poids libre (réglages avancés)</option></select></div>
+   <div class="unit" id="dimL" hidden><label for="pL">Longueur</label><input id="pL" type="number" min="10" max="100" step="1" value="35"><span>cm</span></div>
+   <div class="unit" id="diml" hidden><label for="pl">Largeur</label><input id="pl" type="number" min="10" max="100" step="1" value="25"><span>cm</span></div>
+   <div><label for="quand">On mange quand ?</label><select id="quand">
+    <option value="q4">Dans 4 heures</option><option value="q8">Dans 8 heures</option><option value="q24" selected>Demain (24 h, dont frigo)</option><option value="q48">Dans 2 jours (frigo)</option><option value="q72">Dans 3 jours (frigo)</option><option value="libre">Selon la recette / réglages avancés</option></select></div>
+   <div><label for="four">Four</label><select id="four"><option value="ooni">Ooni (four à pizza)</option><option value="maison">Four traditionnel</option></select></div>
+   <div style="grid-column:1/-1"><label for="lev">Levure</label>
+     <select id="lev"><option value="fraiche">Levure fraîche (cube)</option><option value="instant">Levure sèche (sachet)</option><option value="active">Levure sèche active (à réhydrater)</option><option value="levain">Levain liquide</option></select></div>
+  </div>
+  <details id="adv">
+   <summary>Réglages avancés</summary>
+   <fieldset>
+    <legend>Pâte</legend>
+    <div class="g">
+     <div class="unit"><label for="w">Poids par pâton</label><input id="w" type="number" min="50" max="3000" step="5" value="255"><span>g</span></div>
+     <div class="unit"><label for="perte">Marge de perte</label><input id="perte" type="number" min="0" max="20" step="0.5" value="2"><span>%</span></div>
+    </div>
+    <p class="note">La marge de perte ajoute un peu de pâte pour ce qui reste collé au bol et aux mains.</p>
+   </fieldset>
+   <fieldset>
+   <legend>Pourcentages du boulanger (sur la farine)</legend>
+   <div class="g">
+    <div class="unit"><label for="hyd">Hydratation</label><input id="hyd" type="number" min="45" max="100" step="0.5" value="65"><span>%</span></div>
+    <div class="unit"><label for="sel">Sel</label><input id="sel" type="number" min="0" max="5" step="0.1" value="2.8"><span>%</span></div>
+    <div class="unit"><label for="huile">Huile</label><input id="huile" type="number" min="0" max="10" step="0.5" value="0"><span>%</span></div>
+    <div class="unit"><label for="sucre">Sucre / malt</label><input id="sucre" type="number" min="0" max="10" step="0.5" value="0"><span>%</span></div>
+   </div>
+  </fieldset>
+   <fieldset>
+    <legend>Quantité de levure</legend>
+    <div class="g"><div class="unit"><label for="levPct">Quantité imposée</label><input id="levPct" type="number" min="0" max="40" step="0.01" placeholder="auto"><span>%</span></div></div>
+    <p class="note">Vide = calculée d'après le temps de levée.</p>
+   </fieldset>
+   <fieldset>
+   <legend>Fermentation de la pâte</legend>
+   <div class="g">
+    <div class="unit"><label for="ambH">Temps à température ambiante</label><input id="ambH" type="number" min="0" max="72" step="0.5" value="4"><span>h</span></div>
+    <div class="unit"><label for="ambT">Température ambiante</label><input id="ambT" type="number" min="12" max="35" step="0.5" value="22"><span>°C</span></div>
+    <div class="unit"><label for="frigoH">Temps au réfrigérateur</label><input id="frigoH" type="number" min="0" max="120" step="1" value="20"><span>h</span></div>
+    <div class="unit"><label for="frigoT">Température du frigo</label><input id="frigoT" type="number" min="1" max="10" step="0.5" value="4"><span>°C</span></div>
+   </div>
+  </fieldset>
+   <fieldset id="prefBox">
+   <legend>Préferment</legend>
+   <div class="g">
+    <div><label for="pref">Type</label><select id="pref"><option value="aucun">Aucun (direct)</option><option value="poolish">Poolish</option><option value="biga">Biga</option></select></div>
+    <div class="unit pf"><label for="prefPct">Part de la farine</label><input id="prefPct" type="number" min="5" max="100" step="5" value="30"><span>%</span></div>
+    <div class="unit pf"><label for="prefHyd">Hydratation du préferment</label><input id="prefHyd" type="number" min="40" max="110" step="5" value="100"><span>%</span></div>
+    <div class="unit pf"><label for="prefH">Durée du préferment</label><input id="prefH" type="number" min="1" max="48" step="1" value="16"><span>h</span></div>
+    <div class="unit pf"><label for="prefT">Température du préferment</label><input id="prefT" type="number" min="4" max="30" step="0.5" value="18"><span>°C</span></div>
+   </div>
+  </fieldset>
+   <fieldset>
+   <legend>Température de l'eau</legend>
+   <div class="g">
+    <div class="unit"><label for="ddt">Pâte visée en fin de pétrissage</label><input id="ddt" type="number" min="15" max="30" step="0.5" value="24"><span>°C</span></div>
+    <div class="unit"><label for="tFar">Température de la farine</label><input id="tFar" type="number" min="5" max="35" step="0.5" value="20"><span>°C</span></div>
+    <div><label for="frot">Pétrissage</label><select id="frot"><option value="2">À la main</option><option value="8">Robot planétaire</option><option value="12">Pétrin à spirale</option></select></div>
+   </div>
+  </fieldset>
+  </details>
+ 
+ </form>
+
+ <aside class="res" aria-live="polite">
+  <h2 id="rTitre">Votre pâte</h2>
+  <p class="note" id="tot" style="margin:6px 0 0;font-size:15px"></p>
+  <div class="balls" id="balls" aria-hidden="true"></div>
+  <div class="big" id="big"></div>
+  <div id="split"></div>
+  <h3 style="margin:18px 0 6px">Planning</h3>
+  <ol class="steps" id="steps"></ol>
+  <p class="note" id="yNote"></p>
+  <div class="tmset" id="tmSetup">
+   <h3>Minuteur</h3>
+   <div class="g">
+    <div><label for="tmMode">Je veux</label><select id="tmMode"><option value="start">commencer maintenant</option><option value="eat">manger à une heure précise</option></select></div>
+    <div id="tmEatBox" hidden><label for="tmEat">Manger le</label><input type="datetime-local" id="tmEat"></div>
+   </div>
+   <p class="note" id="tmInfo"></p>
+   <button type="button" class="p" id="tmGo">Lancer le minuteur</button>
+  </div>
+  <div class="row" style="margin-top:16px">
+   <button type="button" class="p" id="btnTest">J'ai fait cette recette</button>
+   <button type="button" id="btnSave">Garder dans mon carnet</button>
+   <button type="button" id="btnCopy">Copier</button>
+  </div>
+  <p class="note" id="myStat"></p>
+ </aside>
+</div></section>
+
+<section id="recettes" class="band"><div class="wrap">
+ <h2>Recettes</h2>
+ <div class="tabs" role="tablist">
+  <button type="button" role="tab" data-tab="pros" aria-selected="true">Pizzaiolos YouTube</button>
+  <button type="button" role="tab" data-tab="styles" aria-selected="false">Recettes de style</button>
+  <button type="button" role="tab" id="tMes" data-tab="mes" aria-selected="false">Mon carnet <span id="nbMes"></span></button>
+ </div>
+ <input id="q" type="search" placeholder="Rechercher une recette (nom, style, pizzaiolo…)" style="max-width:420px;margin-bottom:16px">
+ <div class="cards" id="cards"></div>
+ <p class="note" id="storeNote"></p>
+ <div class="row" id="carnetIO"><button type="button" id="btnExp">Copier mon carnet</button><button type="button" id="btnFile" hidden>Sauvegarder dans un fichier</button></div>
+</div></section>
+
+<section id="importer"><div class="wrap">
+ <h2>Importer une recette</h2>
+ <p style="margin:0 0 16px;max-width:70ch">Ajoutez la recette d'un pizzaiolo vu sur YouTube, depuis une photo ou une capture d'écran, ou en demandant une recherche. Claude lit la recette et remplit la fiche : vérifiez-la avant de l'enregistrer.</p>
+ <div id="impApp" hidden>
+  <p style="margin:0 0 12px;max-width:70ch">La lecture d'une vidéo ou d'une photo se fait avec Claude, dans la page Claude de l'application.</p>
+  <a class="btnlink" href="https://claude.ai/artifact/R83NYQBayJsgmzT2Gu2a7B" target="_blank" rel="noopener">Ouvrir l'import dans Claude</a>
+  <ol style="max-width:70ch">
+   <li>Dans la page Claude, importez la recette et touchez « Garder dans mon carnet ».</li>
+   <li>Dans le carnet de la page Claude, touchez <b>Copier mon carnet</b>.</li>
+   <li>Revenez ici, collez dans la case ci-dessous, puis touchez <b>Ajouter à mon carnet</b>.</li>
+  </ol>
+ </div>
+ <div class="tabs" role="tablist">
+  <button type="button" role="tab" data-m="yt" aria-selected="true">Vidéo YouTube</button>
+  <button type="button" role="tab" data-m="photo" aria-selected="false">Photo</button>
+  <button type="button" role="tab" data-m="cherche" aria-selected="false">Recherche pizzaiolo</button>
+  <button type="button" role="tab" data-m="texte" aria-selected="false">Texte collé</button>
+ </div>
+ <div class="imp">
+  <div>
+   <div data-p="yt">
+    <label for="ytUrl">Lien de la vidéo</label><input id="ytUrl" type="url" placeholder="https://www.youtube.com/watch?v=…">
+    <a id="ytOpen" class="ytopen" href="#" target="_blank" rel="noopener" hidden>Ouvrir la vidéo sur YouTube</a>
+    <details class="guide" open>
+     <summary>Comment copier la transcription</summary>
+     <p class="gt">Sur téléphone (application YouTube)</p>
+     <ol>
+      <li>Ouvrez la vidéo et touchez la description, sous le titre (« …plus »).</li>
+      <li>Descendez et touchez <b>Afficher la transcription</b>.</li>
+      <li>Appuyez longuement sur le texte, sélectionnez tout, copiez, puis collez ci-dessous. Les minutages (0:42…) peuvent rester, Claude les ignore.</li>
+     </ol>
+     <p class="gt">Sur ordinateur</p>
+     <ol>
+      <li>Sous la vidéo, cliquez sur <b>…plus</b> dans la description, puis sur <b>Afficher la transcription</b>.</li>
+      <li>Le texte s'affiche à droite : sélectionnez-le, copiez, puis collez ci-dessous.</li>
+     </ol>
+     <p class="note">Les quantités sont souvent dans la description : copiez-la aussi. Pas de transcription ? Faites une capture d'écran de la description et utilisez l'onglet « Photo ».</p>
+    </details>
+    <label for="ytTxt" style="margin-top:10px">Transcription et description de la vidéo</label>
+    <textarea id="ytTxt" style="min-height:150px" placeholder="Collez ici la transcription et la description de la vidéo."></textarea>
+   </div>
+   <div data-p="photo" hidden>
+    <div class="drop" id="drop">
+     <label for="ph" style="color:var(--ink);font-size:15px">Choisissez ou déposez une photo de recette</label>
+     <input id="ph" type="file" accept="image/*">
+     <img id="phImg" alt="" hidden>
+    </div>
+   </div>
+   <div data-p="cherche" hidden>
+    <label for="qPizz">Pizzaiolo et recette recherchés</label>
+    <input id="qPizz" placeholder="ex. recette napolitaine poolish 70 % d'un pizzaiolo YouTube">
+    <p class="note">Claude cherche sur le web et donne ses sources. Les quantités peuvent varier selon les vidéos : vérifiez-les.</p>
+   </div>
+   <div data-p="texte" hidden>
+    <label for="txt">Recette</label><textarea id="txt" style="min-height:160px" placeholder="1 kg de farine, 650 g d'eau, 28 g de sel…"></textarea>
+   </div>
+   <div class="row" style="margin-top:12px"><button type="button" class="p" id="btnImp">Lire la recette</button><button type="button" id="btnStop" hidden>Arrêter</button></div>
+   <div class="msg" id="impMsg"></div>
+   <div class="src" id="impSrc"></div>
+  </div>
+  <div id="fiche" hidden>
+   <h3 style="margin-bottom:10px">Fiche à vérifier</h3>
+   <div class="g">
+    <div style="grid-column:1/-1"><label for="fNom">Nom</label><input id="fNom"></div>
+    <div><label for="fAuteur">Pizzaiolo / chaîne</label><input id="fAuteur"></div>
+    <div><label for="fStyle">Style</label><input id="fStyle"></div>
+    <div style="grid-column:1/-1"><label for="fSource">Lien source</label><input id="fSource" type="url"></div>
+    <div style="grid-column:1/-1"><label for="fNotes">Étapes et notes</label><textarea id="fNotes" style="min-height:120px"></textarea></div>
+   </div>
+   <p class="note" id="fResume"></p>
+   <div class="row" style="margin-top:10px"><button type="button" class="p" id="fSave">Garder dans mon carnet</button><button type="button" id="fLoad">Charger dans le calculateur</button></div>
+  </div>
+ </div>
+ <div id="impPaste" style="margin-top:24px;max-width:640px">
+  <h3 style="margin-bottom:6px">Ajouter des recettes copiées</h3>
+  <p class="note" style="margin:0 0 8px">Collez un carnet copié depuis l'application ou depuis la page Claude. Les recettes déjà présentes sont complétées, rien n'est effacé.</p>
+  <label for="codeIn">Carnet copié</label>
+  <textarea id="codeIn" style="min-height:90px" placeholder='{"app":"pate-pizza",…}'></textarea>
+  <div class="row" style="margin-top:10px"><button type="button" class="p" id="codeAdd">Ajouter à mon carnet</button>
+   <label class="filebtn" id="codeFileL" hidden>Restaurer un fichier <input id="codeFile" type="file" accept=".json,application/json" style="width:auto"></label></div>
+ </div>
+</div></section>
+</main>
+
+<footer><div class="wrap">
+ <p id="instBox" hidden><button type="button" class="p" id="btnInstall">Installer l'application</button></p>
+ <details class="raccourci"><summary>Mettre l'application sur l'écran d'accueil du téléphone</summary>
+  <p id="appLink">L'application Pizza s'installe comme une vraie appli, avec son icône, et marche sans connexion : <a href="https://phanmichel86-cmyk.github.io/pate-pizza/" target="_blank" rel="noopener">https://phanmichel86-cmyk.github.io/pate-pizza/</a>. Ouvrez ce lien dans Chrome, puis touchez ⋮ et <b>Installer l'application</b>.</p>
+  <p class="gt">iPhone (Safari)</p>
+  <ol><li>Ouvrez le lien de l'application dans Safari, connecté à votre compte Claude.</li><li>Touchez le bouton Partager (carré avec une flèche vers le haut).</li><li>Choisissez <b>Sur l'écran d'accueil</b>, nommez-la « Pizza », puis <b>Ajouter</b>.</li></ol>
+  <p class="gt">Android (Chrome)</p>
+  <ol><li>Ouvrez le lien dans Chrome, connecté à votre compte Claude.</li><li>Touchez ⋮ en haut à droite.</li><li>Choisissez <b>Ajouter à l'écran d'accueil</b>, nommez-la « Pizza », puis <b>Ajouter</b>.</li></ol>
+ </details>
+Les quantités de levure sont des estimations : chaque farine, levure et cuisine fermente un peu différemment. Observez la pâte, elle doit environ doubler.</div></footer>
+<dialog id="dlg" aria-labelledby="dlgT">
+ <form id="dlgF" method="dialog">
+  <h3 id="dlgT">Noter cet essai</h3>
+  <p class="note" id="dlgSub" style="margin:4px 0 12px"></p>
+  <fieldset class="stars"><legend>Votre note</legend>
+   <input type="radio" name="et" id="et5" value="5"><label for="et5" title="5 étoiles">★</label>
+   <input type="radio" name="et" id="et4" value="4"><label for="et4" title="4 étoiles">★</label>
+   <input type="radio" name="et" id="et3" value="3"><label for="et3" title="3 étoiles">★</label>
+   <input type="radio" name="et" id="et2" value="2"><label for="et2" title="2 étoiles">★</label>
+   <input type="radio" name="et" id="et1" value="1"><label for="et1" title="1 étoile">★</label>
+  </fieldset>
+  <label for="eDate">Date</label><input type="date" id="eDate">
+  <label for="eFar" style="margin-top:10px">Farine utilisée</label>
+  <input id="eFar" list="farines" placeholder="ex. Caputo Pizzeria 00" autocomplete="off">
+  <datalist id="farines"><option value="Caputo Pizzeria 00"><option value="Caputo Nuvola"><option value="Caputo Saccorosso"><option value="Caputo Cuoco"><option value="Farine T45"><option value="Farine T55"><option value="Farine T65"><option value="Manitoba"></datalist>
+  <div id="ePhBox" hidden>
+   <label for="ePh" style="margin-top:10px">Photo de la pizza</label>
+   <input id="ePh" type="file" accept="image/*">
+   <img id="ePhPrev" alt="Aperçu de la photo" hidden style="max-width:100%;max-height:200px;border-radius:10px;margin-top:8px">
+  </div>
+  <label for="eCom" style="margin-top:10px">Commentaire</label>
+  <textarea id="eCom" placeholder="Pâte, levée, cuisson, ce que je changerais la prochaine fois…"></textarea>
+  <label class="chk" style="margin-top:6px"><input type="checkbox" id="eRef"> <span>Ma recette de référence pour <b id="eCat"></b></span></label>
+  <div class="row" style="margin-top:12px"><button type="button" class="p" id="eOk">Enregistrer l'essai</button><button type="button" id="eNo">Annuler</button></div>
+ </form>
+</dialog>
+<div class="toast" id="toast" hidden></div>
+
+<script>
+{
+const $=i=>document.getElementById(i);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const safeUrl=u=>/^https:\/\//i.test(u||'')?u:'';
+const F=['n','w','perte','hyd','sel','huile','sucre','lev','levPct','ambH','ambT','frigoH','frigoT','pref','prefPct','prefHyd','prefH','prefT','ddt','tFar','frot'];
+const P=['n','w','hyd','sel','huile','sucre','lev','levPct','ambH','ambT','frigoH','frigoT','pref','prefPct','prefHyd','prefH','prefT'];
+
+/* Recettes de style (formules courantes, sans attribution) */
+const STYLES=[
+ {id:'napo',nom:'Napolitaine',style:'Napolitaine',fmt:'rond',tf:0.36,chaud:1,hyd:65,sel:2.8,huile:0,sucre:0,pref:'aucun',notes:'Farine tipo 00 (W 260–300). Bords gonflés et moelleux.'},
+ {id:'napoPoolish',nom:'Napolitaine au poolish',style:'Napolitaine',fmt:'rond',tf:0.38,chaud:1,hyd:70,sel:2.8,huile:0,sucre:0,pref:'poolish',prefPct:40,prefHyd:100,prefH:16,prefT:18,notes:'Bords très alvéolés. Poolish à préparer la veille. Incorporer le sel en fin de pétrissage.'},
+ {id:'levain',nom:'Napolitaine au levain',style:'Napolitaine',fmt:'rond',tf:0.36,chaud:1,hyd:66,sel:2.8,huile:0,sucre:0,lev:'levain',pref:'aucun',notes:'Levain rafraîchi 4 à 6 h avant, utilisé au pic d\'activité. Préférez « Demain » ou plus.'},
+ {id:'maison',nom:'Pizza maison classique',style:'Maison',fmt:'rond',tf:0.34,chaud:0,hyd:62,sel:2.5,huile:2,sucre:1,pref:'aucun',notes:'Pâte facile, l\'huile et le sucre aident la coloration au four traditionnel.'},
+ {id:'ny',nom:'New York',style:'New York',fmt:'rond',tf:0.31,chaud:0,hyd:63,sel:2,huile:2.5,sucre:1.5,pref:'aucun',notes:'Farine forte. Étaler finement. Meilleure après 2 à 3 jours au frigo.'},
+ {id:'tonda',nom:'Romaine fine et croustillante',style:'Romaine',fmt:'rond',tf:0.25,chaud:0,hyd:58,sel:2.5,huile:4,sucre:0,pref:'aucun',notes:'Étaler au rouleau très finement.'},
+ {id:'teglia',nom:'Pizza en plaque romaine (teglia)',style:'Romaine en plaque',fmt:'plaque',tf:0.70,chaud:0,hyd:80,sel:2.5,huile:3,sucre:0,pref:'biga',prefPct:50,prefHyd:50,prefH:18,prefT:18,notes:'Rabats toutes les 30 min pendant 2 h. Pâte très hydratée : mains mouillées.'},
+ {id:'detroit',nom:'Detroit (moule épais)',style:'Detroit',fmt:'plaque',tf:0.75,chaud:0,hyd:72,sel:2.2,huile:2,sucre:1,pref:'aucun',notes:'Fromage jusqu\'aux bords pour la croûte caramélisée.'}
+];
+/* Recettes publiées par des pizzaiolos YouTube — quantités relevées dans les sources citées, à vérifier dans la vidéo */
+const PROS=[
+ {id:'vito10',nom:'Pâte traditionnelle au poolish (10 pizzas)',tile:'Pâte traditionnelle',auteur:'Vito Iacopelli',style:'Napolitaine',yt:'https://youtu.be/G-jPoROGHGE',miel:1,
+  grams:'Poolish : 300 ml d\'eau, 300 g de farine, 5 g de levure sèche, 5 g de miel. Pâte : tout le poolish + 700 ml d\'eau, 1 250 g de farine 00, 40 g de sel. 10 pâtons. Version réduite : poolish 125 / 125 / 2 / 2, puis 290 ml d\'eau, 520 g de farine, 17 g de sel pour 4 pâtons de 250 à 280 g.',
+  notes:'Poolish 1 h à température ambiante puis 16 à 24 h au frigo. Le jour J : pétrir, 15 min de repos, boule en « ballon » dans un bol huilé 30 min, puis 1 h, division en 10 pâtons, 2 h d\'apprêt sur semoule. Four au maximum avec pierre préchauffée 45 à 60 min.',
+  p:{tf:0.368,hyd:64.5,sel:2.6,huile:0,sucre:0.32,lev:'instant',levPct:0.32,ambH:3.75,ambT:22,frigoH:0,pref:'poolish',prefPct:19.4,prefHyd:100,prefH:21,prefT:5},
+  etapes:r=>[
+   ['La veille','Poolish : mélanger l\'eau, le miel et la levure, puis la farine. Laisser 1 h à température ambiante.',60],
+   ['16 à 24 h','Poolish au réfrigérateur.',Math.max(15,num('prefH')-1)*60],
+   ['15 min','Mélanger l\'eau avec tout le poolish, ajouter le sel, puis la farine (00 si possible). Bien pétrir, puis 15 min de repos, couvert.',30],
+   ['30 min','Former une grosse boule bien tendue (le « ballon »), la poser dans un bol huilé, couvrir.',30],
+   ['1 h','Laisser reposer. Pendant ce temps, préchauffer le four au maximum avec la pierre (45 à 60 min).',60],
+   ['2 h',`Couper la pâte en ${r.n} pâtons de ${g(r.w)} g, les poser sur une plaque saupoudrée de semoule, couvrir de film. Préparer la garniture.`,120],
+   ['Façonnage','Écraser du centre vers le bord pour pousser l\'air dans la croûte, étirer, retourner, retirer l\'excès de farine. Sauce tomate et garniture.',10]
+  ]},
+ {id:'vito',nom:'Pâte double fermentation au poolish',tile:'Double fermentation',auteur:'Vito Iacopelli',style:'Napolitaine',yt:'https://www.youtube.com/results?search_query=Vito+Iacopelli+Next+Level+Pizza+Dough+Double+Ferment+Poolish',
+  src:[['Reprise de la recette (Elle & Pear)','https://www.elleandpear.com/?p=7394'],['Reprise de la recette','https://cooking-2td.pages.dev/vito-pizza-dough.html']],
+  grams:'Poolish : 300 g d\'eau, 300 g de farine, 3 à 5 g de levure, 3 à 5 g de miel. Pâte : le poolish + 400 g d\'eau, 700 g de farine 00, 30 g de sel (10 g d\'huile d\'olive dans une version).',
+  notes:'Vidéo « Next Level Pizza Dough | Double Ferment + Poolish ». Environ 20 h au total d\'après une reprise ; la répartition exacte des temps est à vérifier dans la vidéo. Farine Caputo Pizzeria 00 conseillée. Environ 5 pizzas de 30 cm.',
+  p:{n:5,w:345,hyd:70,sel:3,huile:0,sucre:0.4,lev:'instant',levPct:0.4,ambH:4,ambT:22,frigoH:0,pref:'poolish',prefPct:30,prefHyd:100,prefH:16,prefT:18}},
+ {id:'mormile',nom:'Pâte napolitaine du champion du monde 2023',auteur:'Yoann Mormile',style:'Napolitaine',yt:'https://www.youtube.com/results?search_query=Yoann+Mormile+p%C3%A2te+pizza',
+  src:[['Europe 1','https://www.europe1.fr/node/66822']],
+  grams:'1 L d\'eau, 1,6 kg de farine 00, 50 g de sel, 3 g de levure, 20 g d\'huile d\'olive.',
+  notes:'Dissoudre le sel dans l\'eau, ajouter un peu de farine jusqu\'à une pâte à crêpes, puis la levure diluée et le reste de la farine en pluie. Pétrir une vingtaine de minutes, repos de 2 à 3 h. La suite du planning, le type de levure et le poids des pâtons ne sont pas précisés dans l\'extrait : levure fraîche et pâtons de 265 g supposés.',
+  p:{n:10,w:265,hyd:62.5,sel:3.1,huile:1.25,sucre:0,lev:'fraiche',levPct:0.19,ambH:3,ambT:22,frigoH:0,pref:'aucun'}},
+ {id:'charlie',nom:'New York style',auteur:'Charlie Anderson',style:'New York',yt:'https://www.youtube.com/results?search_query=Charlie+Anderson+New+York+pizza',
+  notes:'Série « How I Made the Perfect NYC Pizza ». Quantités non vérifiées : lancez la recherche ou importez la vidéo pour remplir la fiche.'},
+ {id:'pizzanomie',nom:'Haute hydratation, biga et poolish',auteur:'Pizzanomie',style:'Italienne',yt:'https://www.youtube.com/@pizzanomie',
+  notes:'Chaîne française technique sur la pizza italienne. Aucune recette écrite trouvée : importez une vidéo de la chaîne pour l\'ajouter.'},
+ {id:'pronto',nom:'Pâte, fermentation et cuisson',auteur:'Pronto Pizzaiolo',style:'Pizzeria',yt:'https://www.youtube.com/@prontopizzaiolo',
+  notes:'Raphaël, plus de 20 ans dans la pizza. Aucune recette écrite trouvée : importez une vidéo de la chaîne pour l\'ajouter.'}
+];
+function proCard(x){
+ const p=x.p;
+ const tags=p?[x.style,`${p.hyd} %`,p.pref!=='aucun'&&p.pref,NOM[p.lev]].filter(Boolean):[x.style,'Recette à importer'];
+ return `<div class="card">${ILL['pro:'+x.id]?ILL['pro:'+x.id]():''}<h3>${esc(x.auteur)}</h3><p style="color:var(--ink);font-weight:600">${esc(x.nom)}</p>
+ <div class="tags">${testedTag('pro:'+x.id)}${tags.map(t=>`<span>${esc(t)}</span>`).join('')}</div>
+ ${x.grams?`<p style="color:var(--ink)">${esc(x.grams)}</p>`:''}<p>${esc(x.notes)}</p>
+ <a href="${esc(x.yt)}" target="_blank" rel="noopener">Voir sur YouTube</a>
+ ${(x.src||[]).map(([t,u])=>`<a href="${esc(u)}" target="_blank" rel="noopener">Source : ${esc(t)}</a>`).join('')}
+ <div class="row" style="margin-top:auto">${p?`<button type="button" class="p" data-pro="${x.id}">Calculer</button>`:''}<button type="button" data-find="${esc(x.auteur+' recette pâte à pizza '+x.style)}">${p?'Rechercher d\'autres recettes':'Trouver sa recette'}</button></div></div>`;
+}
+/* ---------- Illustrations (SVG dessinés) ---------- */
+const rnd=seed=>()=>(seed=(seed*9301+49297)%233280)/233280;
+const leaf=(x,y,a)=>`<ellipse cx="${x}" cy="${y}" rx="5.5" ry="2.6" fill="#3f8f3a" transform="rotate(${a} ${x} ${y})"/><path d="M${x-4} ${y} h8" stroke="#2c6a28" stroke-width=".6" transform="rotate(${a} ${x} ${y})"/>`;
+function inDisk(r,R0,n,seed,f){const q=rnd(seed);let o='';for(let i=0;i<n;i++){const a=q()*6.283,d=Math.sqrt(q())*R0;o+=f(60+Math.cos(a)*d,45+Math.sin(a)*d,q,i)}return o}
+function ring(R0,n,seed,f){const q=rnd(seed);let o='';for(let i=0;i<n;i++){const a=i/n*6.283+q()*.4;o+=f(60+Math.cos(a)*R0,45+Math.sin(a)*R0,q)}return o}
+function rond(o){
+ const R=38,cw=o.cw,s=o.seed||7;
+ let v=`<ellipse cx="60" cy="${45+R*.12}" rx="${R+2}" ry="${R*.92}" fill="#000" opacity=".12"/>`;
+ v+=`<circle cx="60" cy="45" r="${R}" fill="${o.crust}"/>`;
+ if(o.puff)v+=`<circle cx="60" cy="45" r="${R-cw/2}" fill="none" stroke="#fff" stroke-opacity=".25" stroke-width="${cw*.35}"/>`;
+ if(o.char)v+=ring(R-cw/2,o.char,s,(x,y,q)=>`<ellipse cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" rx="${(1+q()*1.8).toFixed(1)}" ry="${(0.8+q()*1.2).toFixed(1)}" fill="#3a2214" opacity=".85"/>`);
+ v+=`<circle cx="60" cy="45" r="${R-cw}" fill="${o.sauce||'#c8321e'}"/>`;
+ if(o.cheeseAll)v+=`<circle cx="60" cy="45" r="${R-cw-1.5}" fill="${o.cheeseAll}"/>`+inDisk(0,R-cw-4,10,s+3,(x,y,q)=>`<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${(1.5+q()*2.5).toFixed(1)}" fill="#e2a94a" opacity=".55"/>`);
+ if(o.moz)v+=inDisk(0,R-cw-6,o.moz,s+1,(x,y,q)=>`<ellipse cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" rx="${(4+q()*3).toFixed(1)}" ry="${(3+q()*2.5).toFixed(1)}" fill="#fff8e8"/>`);
+ if(o.top)v+=o.top(R-cw);
+ if(o.basil)v+=inDisk(0,R-cw-8,o.basil,s+2,(x,y,q)=>leaf(x.toFixed(1),y.toFixed(1),Math.round(q()*180)));
+ return v;
+}
+const W=(inner,badge)=>`<svg viewBox="0 0 120 90" aria-hidden="true">${inner}${badge?`<circle cx="102" cy="16" r="12" fill="#c8231c"/><text x="102" y="20.5" text-anchor="middle" font-family="Archivo Black,sans-serif" font-size="11" fill="#fff">${badge}</text>`:''}</svg>`;
+const ILL={
+ napo:()=>W(rond({crust:'#e9b874',cw:9,char:14,puff:1,moz:6,basil:4,seed:11})),
+ napoPoolish:()=>W(rond({crust:'#efc07c',cw:13,char:22,puff:1,moz:5,basil:3,seed:23})),
+ levain:()=>W(rond({crust:'#c98b4f',cw:10,char:18,puff:1,moz:5,basil:2,seed:31,top:r=>inDisk(0,r-6,7,5,(x,y)=>`<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="2.6" fill="#2b2523"/><circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="1" fill="#6b5f58"/>`)})),
+ maison:()=>W(rond({crust:'#e2a95d',cw:6,cheeseAll:'#f4cf72',seed:41,top:r=>inDisk(0,r-6,6,9,(x,y,q)=>`<rect x="${(x-4).toFixed(1)}" y="${(y-3).toFixed(1)}" width="8" height="6" rx="1.5" fill="#e79a9a" transform="rotate(${Math.round(q()*60)} ${x.toFixed(1)} ${y.toFixed(1)})"/>`)+inDisk(0,r-6,5,13,(x,y)=>`<path d="M${(x-3.5).toFixed(1)} ${y.toFixed(1)}a3.5 3 0 0 1 7 0z" fill="#c9b08f"/><rect x="${(x-1).toFixed(1)}" y="${y.toFixed(1)}" width="2" height="3" fill="#c9b08f"/>`)})),
+ ny:()=>W(`<path d="M60 86 L14 20 Q60 0 106 20 Z" fill="#000" opacity=".12" transform="translate(2 3)"/><path d="M60 84 L16 20 Q60 2 104 20 Z" fill="#f2c55e"/><path d="M16 20 Q60 2 104 20" fill="none" stroke="#d9984e" stroke-width="9" stroke-linecap="round"/><path d="M25 30 Q60 18 95 30" fill="none" stroke="#e5ad4c" stroke-width="2" opacity=".6"/>`+[[48,32],[70,30],[58,48],[44,52],[72,50],[60,66]].map(([x,y])=>`<circle cx="${x}" cy="${y}" r="6" fill="#b3301f"/><circle cx="${x-1.5}" cy="${y-1.5}" r="1.6" fill="#d9573f"/>`).join('')),
+ tonda:()=>W(rond({crust:'#c98a45',cw:3.5,char:10,moz:7,basil:3,seed:97,top:r=>inDisk(0,r-4,9,3,(x,y)=>`<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="1.2" fill="#8c2a17"/>`)})),
+ teglia:()=>W(`<rect x="8" y="12" width="104" height="70" rx="5" fill="#000" opacity=".12" transform="translate(2 2)"/><rect x="8" y="12" width="104" height="70" rx="5" fill="#5e5a57"/><rect x="12" y="16" width="96" height="62" rx="3" fill="#e3ad62"/>`+
+  [[14,18,'#c8321e'],[46,18,'#f4cf72'],[78,18,'#c8321e'],[14,48,'#f4cf72'],[46,48,'#c8321e'],[78,48,'#f4cf72']].map(([x,y,c],i)=>`<rect x="${x}" y="${y}" width="28" height="26" rx="2" fill="${c}"/>`+(i%2?`<circle cx="${x+9}" cy="${y+9}" r="3" fill="#b3301f"/><circle cx="${x+19}" cy="${y+17}" r="3" fill="#b3301f"/>`:`<ellipse cx="${x+10}" cy="${y+10}" rx="4" ry="3" fill="#fff8e8"/>${leaf(x+19,y+17,30)}`)).join('')+`<path d="M44 16v62M76 16v62M12 46h96" stroke="#c48a45" stroke-width="2"/>`),
+ detroit:()=>W(`<rect x="12" y="10" width="96" height="72" rx="4" fill="#000" opacity=".12" transform="translate(2 2)"/><rect x="12" y="10" width="96" height="72" rx="4" fill="#3d3a38"/><rect x="16" y="14" width="88" height="64" rx="3" fill="#7a3a12"/><rect x="21" y="19" width="78" height="54" rx="2" fill="#f1cf75"/>`+inDisk(0,30,10,77,(x,y,q)=>`<circle cx="${(x).toFixed(1)}" cy="${y.toFixed(1)}" r="${(1.5+q()*2).toFixed(1)}" fill="#d99a3d" opacity=".6"/>`).replace(/cy="(\d+)/g,(m,a)=>`cy="${Math.max(22,Math.min(70,a))}`)+[30,46,62].map(y=>`<path d="M24 ${y} q8 -5 16 0 t16 0 t16 0 t16 0" fill="none" stroke="#b92e1b" stroke-width="5" stroke-linecap="round"/>`).join('')),
+ 'pro:vito10':()=>W(rond({crust:'#ecbd78',cw:11,char:18,puff:1,moz:6,basil:3,seed:71}),'VI'),
+ 'pro:vito':()=>W(rond({crust:'#efc07c',cw:12,char:20,puff:1,moz:5,basil:4,seed:61}),'VI'),
+ 'pro:mormile':()=>W(rond({crust:'#e9b874',cw:9,char:16,puff:1,moz:7,basil:3,seed:67}),'YM'),
+ '':()=>W(`<rect x="0" y="0" width="120" height="90" fill="none"/><circle cx="60" cy="45" r="30" fill="#f3dcc0" stroke="#d9b48c" stroke-width="2"/><path d="M50 52l18-18 5 5-18 18-7 2z" fill="#c8231c"/><path d="M48 59l2-7 5 5z" fill="#3a2214"/>`)
+};
+const SHORT={napo:'Bords gonflés, Ooni',napoPoolish:'Encore plus aérée',levain:'Saveur plus acidulée',maison:'Facile, four traditionnel',ny:'Grande et fine',tonda:'Très fine et croustillante',teglia:'En plaque, très aérée',detroit:'Épaisse, bords caramélisés','pro:vito10':'Vito Iacopelli · votre vidéo','pro:vito':'Vito Iacopelli','pro:mormile':'Yoann Mormile','':'Mes propres réglages'};
+function tiles(){
+ const v=$('style').value;
+ const t=(id,nom)=>`<button type="button" class="tile" role="radio" aria-checked="${v===id}" data-st="${esc(id)}">${ILL[id]?ILL[id]():''}<b>${esc(nom)}</b><small>${esc(SHORT[id]||'')}</small></button>`;
+ if($('tiles').children.length){$('tiles').querySelectorAll('[data-st]').forEach(b=>b.setAttribute('aria-checked',b.dataset.st===v));return}
+ $('tiles').innerHTML=STYLES.map(s=>t(s.id,s.nom)).join('')+'<span class="sep">Recettes de pizzaiolos</span>'+PROS.filter(x=>x.p).map(x=>t('pro:'+x.id,x.tile||'Napolitaine du champion')).join('')+t('','Ma recette');
+}
+const DEF={perte:2,hyd:65,sel:2.8,huile:0,sucre:0,lev:'fraiche',levPct:'',ambH:4,ambT:22,frigoH:20,frigoT:4,pref:'aucun',prefPct:30,prefHyd:100,prefH:16,prefT:18};
+
+$('style').innerHTML='<optgroup label="Styles">'+STYLES.map(s=>`<option value="${s.id}">${esc(s.nom)}</option>`).join('')+'</optgroup><optgroup label="Recettes de pizzaiolos">'+PROS.filter(x=>x.p).map(x=>`<option value="pro:${x.id}">${esc(x.auteur)} – ${esc(x.nom)}</option>`).join('')+'</optgroup><option value="">Ma recette (réglages avancés)</option>';
+
+/* Modèle de levure : levure fraîche % ≈ 6.1 × H^-1.3, H = heures équivalentes à 24 °C */
+const speed=t=>2**((t-24)/7.5);
+const freshPct=h=>Math.min(5,Math.max(0.02,6.13*Math.max(h,0.5)**-1.295));
+const FACT={fraiche:1,active:0.4,instant:0.33};
+const NOM={fraiche:'Levure fraîche',active:'Levure sèche active',instant:'Levure sèche instantanée',levain:'Levain'};
+const num=(id)=>{const v=parseFloat($(id).value);return isFinite(v)?v:0};
+const hm=h=>{const t=Math.round(h*4)/4,H=Math.floor(t),M=Math.round((t-H)*60);return H&&M?`${H} h ${M}`:H?`${H} h`:`${M} min`};
+const g=x=>x>=100?Math.round(x).toLocaleString('fr-FR'):x>=10?(Math.round(x*2)/2).toLocaleString('fr-FR'):x>=1?x.toLocaleString('fr-FR',{maximumFractionDigits:1}):x.toLocaleString('fr-FR',{maximumFractionDigits:2});
+let cur={};
+
+function calc(){
+ const n=Math.max(1,num('n')),w=num('w'),hyd=num('hyd'),sel=num('sel'),huile=num('huile'),sucre=num('sucre');
+ const lev=$('lev').value,pref=lev==='levain'?'aucun':$('pref').value;
+ const ambH=num('ambH'),ambT=num('ambT'),frH=num('frigoH'),frT=num('frigoT');
+ const pPct=num('prefPct')/100,pHyd=num('prefHyd'),pH=num('prefH'),pT=num('prefT');
+ const H=ambH*speed(ambT)+frH*speed(frT);
+ const manual=$('levPct').value!=='';
+ const total=n*w*(1+num('perte')/100);
+ let yPct,levainPct=0,note;
+ const fr=freshPct(H);
+ if(lev==='levain'){levainPct=manual?num('levPct'):Math.min(30,Math.max(3,fr*25));yPct=0;
+  note=`Levain à 100 % d'hydratation : ${g(levainPct)} % de la farine${manual?' (imposé)':' (estimé pour '+g(H)+' h équivalentes à 24 °C)'}. Sa farine et son eau sont déjà comptées dans le total.`}
+ else if(manual){yPct=num('levPct');note=`${NOM[lev]} imposée à ${g(yPct)} % de la farine.`}
+ else{let base=fr;if(pref==='poolish')base*=1-pPct*0.6;if(pref==='biga')base*=1-pPct*0.8;
+  yPct=base*FACT[lev];note=`${NOM[lev]} estimée pour ${g(H)} h équivalentes à 24 °C (froid et ambiant cumulés). Levure fraîche = 3 × instantanée ≈ 2,5 × sèche active.`}
+ const sum=100+hyd+sel+huile+sucre+yPct;
+ const flour=total/(sum/100);
+ const water=flour*hyd/100, salt=flour*sel/100, oil=flour*huile/100, sugar=flour*sucre/100, yeast=flour*yPct/100;
+ const r={n,w,flour,water,salt,oil,sugar,yeast,lev,pref,yPct};
+ let lv=null,pf=null;
+ if(lev==='levain'){const m=flour*levainPct/100;lv={m,f:m/2,w:m/2}}
+ if(pref!=='aucun'){
+  const pf_f=flour*pPct,pf_w=Math.min(water,pf_f*pHyd/100);
+  const pyFresh=Math.min(2,freshPct(pH*speed(pT))*(pref==='biga'?1.2:1));
+  let py=manual?flour*yPct/100:pf_f*pyFresh*FACT[lev]/100;
+  if(pref==='biga'&&!manual) py=Math.max(py,0);
+  pf={f:pf_f,w:pf_w,y:py,pyPct:pyFresh*FACT[lev]};
+ }
+ cur={r,lv,pf,H,note,manual,titre:cur.titre,mineId:cur.mineId,steps:cur.steps};
+ render();
+}
+
+function render(){
+ tiles();try{updStat()}catch{}
+ const {r,lv,pf,note}=cur;
+ if(!cur.titre){const o=$('style').selectedOptions[0];$('rTitre').textContent=o&&o.value?o.textContent:'Ma recette'}
+ const tz=$('taille').selectedOptions[0];
+ $('tot').textContent=`${r.n} × ${$('taille').value==='libre'?g(r.w)+' g':($('taille').value==='perso'?`plaque ${g(num('pL'))} × ${g(num('pl'))} cm`:tz.textContent.replace(/ \(.*\)/,'').toLowerCase())+' ('+g(r.w)+' g)'} · ${g(r.n*r.w)} g de pâte`;
+ const nb=Math.min(r.n,24);
+ $('balls').innerHTML=Array.from({length:nb},()=>'<svg viewBox="0 0 38 30"><ellipse cx="19" cy="25" rx="17" ry="4" fill="currentColor" opacity=".12"/><path d="M3 22c0-10 7-17 16-17s16 7 16 17c0 3-7 4-16 4S3 25 3 22z" fill="#f3dcc0" stroke="#d9b48c" stroke-width="1.5"/><path d="M11 12c2-2 5-3 8-3" stroke="#fff" stroke-width="2" stroke-linecap="round" fill="none" opacity=".8"/></svg>').join('')+(r.n>24?`<span style="align-self:center;color:var(--mute)">+${r.n-24}</span>`:'');
+ const yTot=r.yeast+(pf&&!cur.manual?pf.y:0);
+ const yLabel=r.lev==='levain'?['Levain',lv.m]:[NOM[r.lev],yTot];
+ const items=[['Farine',r.flour,1],['Eau',r.water,1],['Sel',r.salt],[yLabel[0],yLabel[1],0,1]];
+ if(r.oil)items.push(['Huile d\'olive',r.oil]);if(r.sugar)items.push([curStyle().miel?'Miel':'Sucre / malt',r.sugar]);
+ $('big').innerHTML=items.map(([k,v,,hl])=>`<div class="${hl?'hl':''}"><b>${g(v)} g</b><small>${esc(k)}</small></div>`).join('');
+ 
+ // eau
+ const tw=3*num('ddt')-num('tFar')-num('ambT')-num('frot');
+ let split='';
+ if(pf){
+  const fy=cur.manual?0:Math.max(0,r.yeast);
+  split=`<table><thead><tr><th></th><th class="n">${r.pref==='biga'?'Biga':'Poolish'}</th><th class="n">Pâte finale</th></tr></thead><tbody>
+  <tr><td>Farine</td><td class="n">${g(pf.f)} g</td><td class="n">${g(r.flour-pf.f)} g</td></tr>
+  <tr><td>Eau</td><td class="n">${g(pf.w)} g</td><td class="n">${g(r.water-pf.w)} g</td></tr>
+  <tr><td>${esc(NOM[r.lev])}</td><td class="n">${g(pf.y)} g</td><td class="n">${g(fy)} g</td></tr>
+  <tr><td>Sel</td><td class="n">—</td><td class="n">${g(r.salt)} g</td></tr>
+  ${r.oil?`<tr><td>Huile</td><td class="n">—</td><td class="n">${g(r.oil)} g</td></tr>`:''}
+  ${r.sugar?(curStyle().miel?`<tr><td>Miel</td><td class="n">${g(r.sugar)} g</td><td class="n">—</td></tr>`:`<tr><td>Sucre / malt</td><td class="n">—</td><td class="n">${g(r.sugar)} g</td></tr>`):''}
+  </tbody></table>`;
+ } else if(lv){
+  split=`<p class="note" style="margin:0 0 10px">À ajouter au levain : ${g(r.flour-lv.f)} g de farine et ${g(r.water-lv.w)} g d'eau.</p>`;
+ }
+ split+=`<p class="note" style="margin:0">Eau à environ <b style="color:var(--ink)">${Math.round(Math.max(1,Math.min(40,tw)))} °C</b> pour une pâte à ${g(num('ddt'))} °C en fin de pétrissage.</p>`;
+ $('split').innerHTML=split;
+ // planning
+ const S=[],ets=curStyle().etapes;
+ if(ets&&$('quand').value==='libre')S.push(...ets(r));else{
+ if(pf)S.push([`Avant : ${hm(num('prefH'))}`,`${r.pref==='biga'?'Biga':'Poolish'} : mélanger farine, eau et levure, laisser à ${g(num('prefT'))} °C.`,num('prefH')*60]);
+ if(lv)S.push(['4–6 h','Rafraîchir le levain et l\'utiliser au pic d\'activité.',300]);
+ S.push(['15 min',pf?'Pétrir le préferment avec le reste de l\'eau et de la farine, puis le sel et l\'huile.':'Dissoudre la levure dans l\'eau, ajouter la farine, puis le sel et l\'huile. Pétrir jusqu\'à pâte lisse.',15]);
+ const amb=num('ambH'),fr=num('frigoH');
+ if(fr>0){
+  const avant=Math.min(2,amb/2),apres=Math.max(0,amb-avant);
+  if(avant>0)S.push([hm(avant),`Pointage à ${g(num('ambT'))} °C.`,avant*60]);
+  S.push([hm(fr),`Au réfrigérateur (${g(num('frigoT'))} °C). ${$('taille').value[0]==='p'||$('taille').value==='perso'?'Pâte en bac huilé, couverte.':'Mise en boules au début ou à mi-parcours.'}`,fr*60]);
+  if(apres>0)S.push([hm(apres),$('taille').value[0]==='p'||$('taille').value==='perso'?'Sortir la pâte, l\'étaler dans la plaque ou le moule huilé, laisser lever.':'Sortir les pâtons, apprêt à température ambiante jusqu\'à ce qu\'ils soient souples et gonflés.',apres*60]);
+ }else if(amb>0){
+  S.push([hm(Math.min(2,amb*0.3)),'Pointage en masse, couvert.',Math.min(2,amb*0.3)*60]);
+  S.push([hm(Math.max(0,amb-Math.min(2,amb*0.3))),$('taille').value[0]==='p'||$('taille').value==='perso'?'Étaler la pâte dans la plaque ou le moule huilé, laisser lever couvert.':`Mise en boules de ${g(r.w)} g, apprêt en boîte fermée.`,Math.max(0,amb-Math.min(2,amb*0.3))*60]);
+ }
+ S.push(['10 min',$('taille').value[0]==='p'||$('taille').value==='perso'?'Garnir la plaque.':'Étaler et garnir les pizzas.',10]);
+ }
+ S.push(['Cuisson',bake(),0]);
+ cur.steps=S;
+ $('steps').innerHTML=S.map(([a,b])=>`<li><b>${esc(a)}</b><span>${esc(b)}</span></li>`).join('');
+ setTimeout(()=>{try{tmInfo()}catch{}},0);
+ $('yNote').textContent=note+(pf?` Le ${r.pref} se prépare ${hm(num('prefH'))} avant le pétrissage : prévoyez-le en plus du délai choisi.`:'');
+ document.querySelectorAll('.pf').forEach(e=>e.hidden=$('pref').value==='aucun');
+ $('prefBox').hidden=$('lev').value==='levain';
+}
+
+function curStyle(){const v=$('style').value;if(v.startsWith('pro:')){const x=PROS.find(p=>'pro:'+p.id===v);return{fmt:'rond',tf:0.36,chaud:1,...(x?x.p:{}),etapes:x&&x.etapes,miel:x&&x.miel}}return STYLES.find(s=>s.id===v)||{fmt:'rond',tf:0.36,chaud:0}}
+function bake(){
+ const st=curStyle(),pl=$('taille').value[0]==='p',oo=$('four').value==='ooni';
+ if(pl&&oo)return'Les plaques et moules cuisent au four traditionnel : 250 °C, plaque huilée, 15 à 20 min sur la grille du bas, puis 2 min en haut pour dorer.';
+ if(pl)return st.id==='detroit'?'Moule huilé, four à 260 °C, 12 à 15 min sur la grille du bas.':'Plaque huilée, four à 250 °C, 15 à 20 min sur la grille du bas, puis 2 min en haut pour dorer.';
+ if(oo)return st.chaud?'Ooni à 430–480 °C (pierre au thermomètre), 60 à 90 s en tournant la pizza toutes les 20 s.':'Ooni à 350–400 °C, flamme baissée, 2 à 4 min en tournant la pizza (l\'huile et le sucre brûlent plus vite).';
+ return 'Four traditionnel au maximum (250–280 °C) avec pierre ou acier préchauffé 45 min, 6 à 9 min, grill les 2 dernières minutes.';
+}
+const TAILLES={r26:['r',26],r30:['r',30],r33:['r',33],r40:['r',40],p30x40:['p',30,40],p40x60:['p',40,60],p25x35:['p',25,35]};
+function sizeW(){
+ const t=$('taille').value;if(t==='libre')return;
+ const st=curStyle();let area,fmt;
+ if(t==='perso'){area=num('pL')*num('pl');fmt='plaque'}else{const d=TAILLES[t];fmt=d[0]==='p'?'plaque':'rond';area=d[0]==='r'?Math.PI*(d[1]/2)**2:d[1]*d[2]}
+ const tf=st.fmt===fmt?st.tf:(fmt==='plaque'?0.65:0.36);
+ $('w').value=Math.max(50,Math.round(area*tf/5)*5);
+}
+const QUAND={q4:{ambH:4,frigoH:0},q8:{ambH:8,frigoH:0},q24:{ambH:4,frigoH:20},q48:{ambH:4,frigoH:44},q72:{ambH:4,frigoH:68}};
+function timeSet(){const q=QUAND[$('quand').value];if(q){setForm(q);$('levPct').value=$('lev').value==='levain'||!curStyle().levPct?'':$('levPct').value}}
+function showDims(){const pe=$('taille').value==='perso';$('dimL').hidden=$('diml').hidden=!pe}
+function setForm(o){P.forEach(k=>{if(o[k]!==undefined&&o[k]!==null&&$(k))$(k).value=o[k]});}
+function applyStyle(id){
+ cur.titre=null;cur.mineId=null;
+ if(id.startsWith('pro:')){const x=PROS.find(p=>'pro:'+p.id===id);if(!x)return;const {n,w,...rest}=x.p;setForm({...DEF,lev:'fraiche',levPct:'',...rest});$('quand').value='libre';const w0=$('taille').value;if(w0[0]==='p'||w0==='libre')$('taille').value='r30'}
+ else{const s=STYLES.find(x=>x.id===id);if(!s)return;const keepLev=$('lev').value==='levain'?'fraiche':$('lev').value;setForm({...DEF,lev:s.lev||keepLev,...s,levPct:''});
+  const was=$('taille').value;if(s.fmt==='plaque'&&was[0]==='r')$('taille').value=s.id==='detroit'?'p25x35':'p30x40';if(s.fmt==='rond'&&(was[0]==='p'||was==='perso'))$('taille').value='r30';
+  if($('quand').value==='libre')$('quand').value='q24';timeSet()}
+ showDims();sizeW();calc()}
+$('style').addEventListener('change',e=>applyStyle(e.target.value));
+$('tiles').addEventListener('click',e=>{const b=e.target.closest('[data-st]');if(!b)return;const id=b.dataset.st;$('style').value=id;if(id)applyStyle(id);else{cur.titre=null;cur.mineId=null;$('adv').open=true;calc()}});
+$('tiles').addEventListener('keydown',e=>{if(!/Arrow(Left|Right|Up|Down)/.test(e.key))return;const bs=[...$('tiles').querySelectorAll('.tile')],i=bs.indexOf(document.activeElement);if(i<0)return;e.preventDefault();const j=(i+(/Right|Down/.test(e.key)?1:-1)+bs.length)%bs.length;bs[j].click();$('tiles').querySelectorAll('.tile')[j].focus()});
+$('f').addEventListener('input',e=>{const id=e.target.id;
+ if(id==='w')$('taille').value='libre';
+ if(['ambH','frigoH','ambT'].includes(id))$('quand').value='libre';
+ if(id==='levPct'&&$('quand').value!=='libre'){}
+ if(['pL','pl'].includes(id))sizeW();
+ calc()});
+$('f').addEventListener('change',e=>{const id=e.target.id;
+ if(id==='taille'){showDims();sizeW()}
+ if(id==='quand'){timeSet();if($('quand').value!=='libre')$('levPct').value=''}
+ if(id==='lev'&&$('style').value.startsWith('pro:'))$('levPct').value='';
+ calc()});
+$('f').addEventListener('submit',e=>e.preventDefault());
+
+function toast(t){const e=$('toast');e.textContent=t;e.hidden=false;clearTimeout(toast.t);toast.t=setTimeout(()=>e.hidden=true,2400)}
+
+function recipeText(){
+ const {r,lv,pf}=cur;const L=[$('rTitre').textContent,`${r.n} pâtons de ${g(r.w)} g · hydratation ${g(num('hyd'))} %`,'',
+ `Farine : ${g(r.flour)} g`,`Eau : ${g(r.water)} g`,`Sel : ${g(r.salt)} g`];
+ if(lv)L.push(`Levain : ${g(lv.m)} g`);else L.push(`${NOM[r.lev]} : ${g(r.yeast+(pf&&!cur.manual?pf.y:0))} g`);
+ if(r.oil)L.push(`Huile : ${g(r.oil)} g`);if(r.sugar)L.push(`Sucre / malt : ${g(r.sugar)} g`);
+ if(pf)L.push('',`${r.pref==='biga'?'Biga':'Poolish'} : ${g(pf.f)} g farine, ${g(pf.w)} g eau, ${g(pf.y)} g levure`);
+ L.push('','Planning :',...[...$('steps').children].map(li=>'- '+li.innerText.replace('\n',' : ')));
+ return L.join('\n');
+}
+$('btnCopy').addEventListener('click',async()=>{try{await navigator.clipboard.writeText(recipeText());toast('Recette copiée')}catch{toast('Copie refusée par le navigateur')}});
+
+/* ---------- Stockage des recettes ---------- */
+let db=null,mes=[],tab='pros';
+const LS='pate.recettes.v1';
+const lsGet=()=>{try{return JSON.parse(localStorage.getItem(LS)||'[]')}catch{return[]}};
+const lsSet=a=>{try{localStorage.setItem(LS,JSON.stringify(a))}catch{}};
+mes=lsGet();
+const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,7);
+async function saveRecipe(rec,silent){
+ rec.id=rec.id||uid();rec.cree=rec.cree||Date.now();rec.maj=Date.now();
+ const clean=JSON.parse(JSON.stringify(rec));
+ if(db){try{await db.doc('recettes/'+rec.id).set(clean);if(!silent)toast('Enregistré dans votre carnet');return true}catch(e){toast('Enregistrement impossible : '+(e.message||e));return false}}
+ mes=[clean,...mes.filter(x=>x.id!==rec.id)];lsSet(mes);renderCards();updStat();if(!silent)toast('Enregistré sur cet appareil');return true;
+}
+async function delRecipe(id){
+ if(db){try{await db.doc('recettes/'+id).delete();toast('Recette supprimée')}catch(e){toast('Suppression impossible')}return}
+ mes=mes.filter(x=>x.id!==id);lsSet(mes);renderCards();updStat();toast('Recette supprimée');
+}
+function formRecipe(){const o={};P.forEach(k=>o[k]=$(k).value);return o}
+const uiNow=()=>({taille:$('taille').value,quand:$('quand').value,pL:$('pL').value,pl:$('pl').value,perte:$('perte').value});
+
+/* ---------- Carnet : catégories, essais, notes ---------- */
+const PREFN={aucun:'Direct',poolish:'Poolish',biga:'Biga'};
+const FOURN={ooni:'Ooni',maison:'Four traditionnel'};
+function styleLabel(origine){if(!origine)return'';if(origine.startsWith('pro:')){const x=PROS.find(p=>'pro:'+p.id===origine);return x?x.style:''}const s=STYLES.find(x=>x.id===origine);return s?s.style:''}
+function catOf(r){const p=r.params||{};const pre=p.lev==='levain'?'Levain':(PREFN[p.pref]||'Direct');return{key:[(r.style||'Autre').toLowerCase(),pre,r.four||'?'].join('|'),label:`${r.style||'Autre'} · ${pre} · ${FOURN[r.four]||'four non précisé'}`}}
+const avg=r=>{const e=(r.essais||[]).filter(x=>x.et>0);return e.length?e.reduce((a,x)=>a+x.et,0)/e.length:0};
+const starsH=v=>{const n=Math.round(v);return`<span class="st" aria-label="${v?v.toFixed(1).replace('.',',')+' sur 5':'pas encore noté'}">${'★'.repeat(n)}<i>${'★'.repeat(5-n)}</i></span>`};
+const today=()=>{const d=new Date();return`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`};
+const frDate=s=>{if(!s)return'';const[y,m,d]=s.split('-').map(Number);return new Date(y,m-1,d).toLocaleDateString('fr-FR',{day:'numeric',month:'short',year:'numeric'})};
+function currentOrigin(){return $('style').value}
+function currentStyleLabel(){if(cur.mineId){const m=mes.find(x=>x.id===cur.mineId);if(m)return m.style}return styleLabel(currentOrigin())||'Ma recette'}
+function findCurrent(){
+ if(cur.mineId)return mes.find(x=>x.id===cur.mineId)||null;
+ const o=currentOrigin(),f=formRecipe(),four=$('four').value;if(!o)return null;
+ return mes.find(x=>x.origine===o&&x.four===four&&x.params&&+x.params.hyd===+f.hyd&&x.params.pref===f.pref&&x.params.lev===f.lev)||null;
+}
+function newFromCurrent(){
+ const o=currentOrigin(),pro=o.startsWith('pro:')?PROS.find(p=>'pro:'+p.id===o):null,st=STYLES.find(x=>x.id===o);
+ return{nom:$('rTitre').textContent||'Ma pâte',auteur:pro?pro.auteur:'',style:currentStyleLabel(),source:pro?pro.yt:'',notes:pro?pro.notes:st?st.notes:'',
+  origine:o,four:$('four').value,params:formRecipe(),ui:uiNow(),essais:[],ref:false};
+}
+function updStat(){
+ const m=findCurrent();
+ if(!m){$('myStat').textContent='';return}
+ const a=avg(m),n=(m.essais||[]).length;
+ $('myStat').innerHTML=`Dans votre carnet : ${starsH(a)} ${n?`${n} essai${n>1?'s':''}`:'pas encore testée'}${m.ref?' · <b>votre référence</b>':''}`;
+}
+let editRec=null,assets=null,phFile=null;
+window.claude?.use?.('assets').then(a=>{assets=a;$('ePhBox').hidden=!a}).catch(()=>{});
+const APP=!window.claude;
+const GIF='data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABAAEAAAICTAEAOw==';
+const phUrl=id=>String(id).startsWith('local:')?GIF:'/_blob/'+encodeURIComponent(id);
+let idbP=null;
+const idb=()=>idbP||(idbP=new Promise((ok,ko)=>{const r=indexedDB.open('pate-photos',1);r.onupgradeneeded=()=>r.result.createObjectStore('ph');r.onsuccess=()=>ok(r.result);r.onerror=()=>ko(r.error)}));
+const idbDo=(mode,f)=>idb().then(d=>new Promise((ok,ko)=>{const t=d.transaction('ph',mode),q=f(t.objectStore('ph'));t.oncomplete=()=>ok(q&&q.result);t.onerror=()=>ko(t.error)}));
+const idbPut=(k,b)=>idbDo('readwrite',s=>s.put(b,k)),idbGet=k=>idbDo('readonly',s=>s.get(k));
+const phCache={};
+function hydratePh(){document.querySelectorAll('img[data-lph]').forEach(im=>{const k=im.dataset.lph;if(!k.startsWith('local:')||im.dataset.ok)return;im.dataset.ok=1;
+ (phCache[k]?Promise.resolve(phCache[k]):idbGet(k).then(b=>b?(phCache[k]=URL.createObjectURL(b)):null)).then(u=>{if(u)im.src=u}).catch(()=>{})})}
+new MutationObserver(hydratePh).observe(document.body,{childList:true,subtree:true});
+if(APP)$('ePhBox').hidden=false;
+$('ePh').addEventListener('change',e=>{phFile=e.target.files[0]||null;const im=$('ePhPrev');if(phFile){im.src=URL.createObjectURL(phFile);im.hidden=false}else im.hidden=true});
+async function shrink(file){
+ try{const bmp=await createImageBitmap(file);const k=Math.min(1,1600/Math.max(bmp.width,bmp.height));const c=document.createElement('canvas');c.width=Math.round(bmp.width*k);c.height=Math.round(bmp.height*k);c.getContext('2d').drawImage(bmp,0,0,c.width,c.height);
+  return await new Promise(r=>c.toBlob(b=>r(b||file),'image/jpeg',.82))}catch{return file}
+}
+function openTest(rec){
+ editRec=rec;
+ const c=catOf(rec);
+ $('dlgSub').textContent=`${rec.nom} — ${rec.params?.n||''} pizzas, ${FOURN[rec.four]||''}`;
+ document.querySelectorAll('[name=et]').forEach(r=>r.checked=false);
+ $('eDate').value=today();$('eCom').value='';phFile=null;$('ePh').value='';$('ePhPrev').hidden=true;
+ const lastF=[...(rec.essais||[])].reverse().find(v=>v.f);$('eFar').value=lastF?lastF.f:'';$('eCat').textContent=c.label;
+ const other=mes.find(x=>x.id!==rec.id&&x.ref&&catOf(x).key===c.key);
+ $('eRef').checked=rec.ref||!other;
+ try{$('dlg').showModal()}catch{ $('dlg').setAttribute('open','') }
+}
+$('eNo').addEventListener('click',()=>$('dlg').close());
+$('eOk').addEventListener('click',async()=>{
+ if(!editRec)return;
+ const et=+(document.querySelector('[name=et]:checked')?.value||0);
+ const rec=JSON.parse(JSON.stringify(editRec));
+ const es={d:$('eDate').value||today(),et,c:$('eCom').value.trim().slice(0,2000),f:$('eFar').value.trim().slice(0,80),ts:Date.now()};
+ if(phFile&&assets){$('eOk').disabled=true;$('eOk').textContent='Envoi de la photo…';
+  try{const up=await assets.upload(await shrink(phFile));es.ph=up.id}catch(err){toast('Photo non enregistrée : '+(err?.message||'erreur'))}
+  $('eOk').disabled=false;$('eOk').textContent='Enregistrer l\'essai'}
+ else if(phFile&&APP){try{const k='local:'+Date.now().toString(36)+Math.random().toString(36).slice(2,6);await idbPut(k,await shrink(phFile));es.ph=k}catch(err){toast('Photo non enregistrée sur ce téléphone')}}
+ rec.essais=[...(rec.essais||[]),es];
+ const key=catOf(rec).key;
+ if($('eRef').checked){rec.ref=true;for(const x of mes.filter(x=>x.id!==rec.id&&x.ref&&catOf(x).key===key))await saveRecipe({...x,ref:false},true)}
+ $('dlg').close();
+ const ok=await saveRecipe(rec,true);if(ok){cur.mineId=rec.id;toast('Essai enregistré');updStat()}
+});
+$('btnTest').addEventListener('click',()=>{
+ let rec=findCurrent();
+ if(rec){rec={...rec,params:formRecipe(),ui:uiNow(),four:$('four').value}}else rec=newFromCurrent();
+ openTest(rec);
+});
+$('btnSave').addEventListener('click',async()=>{
+ const ex=findCurrent();
+ const rec=ex?{...ex,params:formRecipe(),ui:uiNow(),four:$('four').value}:newFromCurrent();
+ const same=mes.filter(x=>x.id!==rec.id&&catOf(x).key===catOf(rec).key).length;
+ if(await saveRecipe(rec,true)){cur.mineId=rec.id;updStat();toast(ex?'Recette mise à jour':same?`Gardée. Vous avez maintenant ${same+1} recettes « ${catOf(rec).label} » : comparez-les dans Mon carnet`:'Gardée dans votre carnet')}
+});
+function loadMine(id){
+ const x=mes.find(m=>m.id===id);if(!x)return;
+ const o=x.origine&&(STYLES.some(s=>s.id===x.origine)||PROS.some(p=>'pro:'+p.id===x.origine))?x.origine:'';
+ $('style').value=o;setForm({...DEF,levPct:'',...x.params});
+ const u=x.ui||{};$('taille').value=u.taille||'libre';$('quand').value=u.quand||'libre';if(u.pL)$('pL').value=u.pL;if(u.pl)$('pl').value=u.pl;
+ if(x.four)$('four').value=x.four;showDims();
+ cur.titre=x.nom;cur.mineId=x.id;calc();$('rTitre').textContent=x.nom;
+}
+function testedTag(origine){const t=mes.filter(m=>m.origine===origine&&(m.essais||[]).length);if(!t.length)return'';const e=t.flatMap(m=>m.essais),n=e.length,a=avg({essais:e});return`<span class="ref">Testée ${a?a.toFixed(1).replace('.',',')+' ★':''} (${n})</span>`}
+
+function card(x,mine){
+ const p=mine?x.params||{}:x;
+ const tags=[x.style,p.hyd&&`${p.hyd} %`,p.pref&&p.pref!=='aucun'&&p.pref,p.lev&&NOM[p.lev],(+p.frigoH>0)&&`${p.frigoH} h froid`].filter(Boolean);
+ const src=safeUrl(x.source);
+ return `<div class="card">${!mine&&ILL[x.id]?ILL[x.id]():''}<h3>${esc(x.nom)}</h3>${x.auteur?`<p>Par ${esc(x.auteur)}</p>`:''}
+ <div class="tags">${mine?'':testedTag(x.id)}${tags.map(t=>`<span>${esc(t)}</span>`).join('')}</div>
+ ${x.notes?`<p>${esc(String(x.notes).slice(0,220))}${String(x.notes).length>220?'…':''}</p>`:''}
+ ${src?`<a href="${esc(src)}" target="_blank" rel="noopener">${/youtu/.test(src)?'Voir la vidéo':'Voir la source'}</a>`:''}
+ <div class="row" style="margin-top:auto"><button type="button" class="p" data-load="${esc(x.id)}" data-mine="0">Calculer</button></div></div>`;
+}
+function mineCard(x){
+ const p=x.params||{},e=[...(x.essais||[])].sort((a,b)=>(b.d||'').localeCompare(a.d||'')||b.ts-a.ts),a=avg(x),last=e[0];
+ const lp=e.find(v=>v.ph),ill=lp?`<img class="ph" src="${esc(phUrl(lp.ph))}" data-lph="${esc(lp.ph)}" alt="Photo de l'essai du ${esc(frDate(lp.d))}" loading="lazy">`:x.origine&&ILL[x.origine]?ILL[x.origine]():'';
+ const tags=[p.hyd&&`${p.hyd} %`,p.n&&p.w&&`${p.n} × ${p.w} g`,(+p.frigoH>0)&&`${p.frigoH} h froid`].filter(Boolean);
+ const src=safeUrl(x.source);
+ return `<div class="card${x.ref?' isref':''}">${ill}<h3>${esc(x.nom)}</h3>
+ <div class="tags">${x.ref?'<span class="ref">Ma référence</span>':''}${tags.map(t=>`<span>${esc(t)}</span>`).join('')}</div>
+ <p style="color:var(--ink)">${starsH(a)} ${a?a.toFixed(1).replace('.',','):''} · ${e.length?`${e.length} essai${e.length>1?'s':''}, dernier le ${esc(frDate(last.d))}`:'pas encore testée'}</p>
+ ${last&&last.f?`<p>Farine : ${esc(last.f)}</p>`:''}
+ ${last&&last.c?`<p>« ${esc(last.c.slice(0,200))}${last.c.length>200?'…':''} »</p>`:''}
+ ${e.length?`<details class="hist"><summary>Historique des essais (${e.length})</summary><ul>${e.map(v=>`<li><div>${esc(frDate(v.d))} ${starsH(v.et||0)}${v.f?`<br>Farine : ${esc(v.f)}`:''}${v.c?`<br>${esc(v.c)}`:''}${v.ph?`<img src="${esc(phUrl(v.ph))}" data-lph="${esc(v.ph)}" alt="Photo de l'essai" loading="lazy">`:''}</div><button type="button" data-dele="${esc(x.id)}" data-ts="${v.ts}">Retirer</button></li>`).join('')}</ul></details>`:''}
+ ${src?`<a href="${esc(src)}" target="_blank" rel="noopener">${/youtu/.test(src)?'Voir la vidéo':'Voir la source'}</a>`:''}
+ <div class="row" style="margin-top:auto">
+  <button type="button" class="p" data-load="${esc(x.id)}" data-mine="1">Calculer</button>
+  <button type="button" data-note="${esc(x.id)}">Noter un essai</button>
+  <button type="button" data-ref="${esc(x.id)}">${x.ref?'Retirer la référence':'En faire ma référence'}</button>
+  <button type="button" data-del="${esc(x.id)}">Supprimer</button>
+ </div></div>`;
+}
+function renderCarnet(q){
+ const list=mes.filter(x=>!q||[x.nom,x.style,x.auteur,x.notes,...(x.essais||[]).map(e=>e.c+' '+(e.f||''))].join(' ').toLowerCase().includes(q));
+ if(!list.length){$('cards').innerHTML=`<p class="note">${mes.length?'Aucun résultat.':'Votre carnet est vide. Calculez une pâte, puis appuyez sur « J\'ai fait cette recette » pour la noter, ou sur « Garder dans mon carnet ».'}</p>`;return}
+ const G={};list.forEach(x=>{const c=catOf(x);(G[c.key]=G[c.key]||{label:c.label,items:[]}).items.push(x)});
+ const groups=Object.values(G).sort((a,b)=>a.label.localeCompare(b.label,'fr'));
+ const nE=mes.reduce((a,x)=>a+(x.essais||[]).length,0);
+ $('cards').innerHTML=`<p class="note" style="grid-column:1/-1;margin:0">${mes.length} recette${mes.length>1?'s':''} · ${nE} essai${nE>1?'s':''} · ${groups.length} catégorie${groups.length>1?'s':''} (style · préferment · four). Objectif : une seule recette de référence par catégorie.</p>`+
+  groups.map(g=>{g.items.sort((a,b)=>(b.ref?1:0)-(a.ref?1:0)||avg(b)-avg(a)||(b.maj||0)-(a.maj||0));const n=g.items.length,hasRef=g.items.some(x=>x.ref);
+   return `<div class="grp"><h3>${esc(g.label)}</h3>${n>1?`<p>${n} recettes : gardez la meilleure${hasRef?'':' (marquez-la comme référence)'}, supprimez les autres.</p>`:''}</div>`+g.items.map(mineCard).join('')}).join('');
+}
+function renderCards(){
+ const q=$('q').value.trim().toLowerCase();
+ $('nbMes').textContent=mes.length?`(${mes.length})`:'';
+ if(tab==='pros'){const L2=PROS.filter(x=>!q||[x.nom,x.auteur,x.style,x.notes].join(' ').toLowerCase().includes(q));$('cards').innerHTML=L2.map(proCard).join('')||'<p class="note">Aucun résultat.</p>';return}
+ if(tab==='mes')return renderCarnet(q);
+ const list=STYLES.filter(x=>!q||[x.nom,x.style,x.notes].join(' ').toLowerCase().includes(q));
+ $('cards').innerHTML=list.length?list.map(x=>card(x,false)).join(''):'<p class="note">Aucun résultat.</p>';
+}
+$('q').addEventListener('input',renderCards);
+document.querySelectorAll('[data-tab]').forEach(b=>b.addEventListener('click',()=>{tab=b.dataset.tab;document.querySelectorAll('[data-tab]').forEach(x=>x.setAttribute('aria-selected',x===b));renderCards()}));
+const goCalc=()=>$('calcul').scrollIntoView({behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'});
+$('cards').addEventListener('click',async e=>{
+ const b=e.target.closest('button');if(!b)return;
+ if(b.dataset.pro){$('style').value='pro:'+b.dataset.pro;applyStyle('pro:'+b.dataset.pro);goCalc();return}
+ if(b.dataset.find){document.querySelector('[data-m=cherche]').click();$('qPizz').value=b.dataset.find;$('importer').scrollIntoView();$('qPizz').focus();return}
+ if(b.dataset.load){if(b.dataset.mine==='1')loadMine(b.dataset.load);else{$('style').value=b.dataset.load;applyStyle(b.dataset.load)}goCalc();return}
+ if(b.dataset.note){const x=mes.find(m=>m.id===b.dataset.note);if(x){loadMine(x.id);openTest(x)}return}
+ if(b.dataset.ref){const x=mes.find(m=>m.id===b.dataset.ref);if(!x)return;const k=catOf(x).key;
+  if(!x.ref)for(const o of mes.filter(o=>o.id!==x.id&&o.ref&&catOf(o).key===k))await saveRecipe({...o,ref:false},true);
+  await saveRecipe({...x,ref:!x.ref},true);toast(x.ref?'Référence retirée':'Nouvelle recette de référence');return}
+ if(b.dataset.dele){const x=mes.find(m=>m.id===b.dataset.dele);if(!x)return;
+  if(!b.dataset.confirm){b.dataset.confirm=1;b.textContent='Confirmer ?';return}
+  await saveRecipe({...x,essais:(x.essais||[]).filter(v=>String(v.ts)!==b.dataset.ts)},true);toast('Essai retiré');return}
+ if(b.dataset.del){if(b.dataset.confirm){delRecipe(b.dataset.del)}else{b.dataset.confirm=1;b.textContent='Confirmer la suppression ?'}}
+});
+
+/* ---------- Minuteur ---------- */
+const TMK='pate.minuteur.v1';let T=null,tick=null,actx=null;
+const pad=n=>String(n).padStart(2,'0');
+const dur=m=>{m=Math.round(m);const d=Math.floor(m/1440),h=Math.floor(m%1440/60),mm=m%60;return[d&&`${d} j`,h&&`${h} h`,mm&&`${mm} min`].filter(Boolean).join(' ')||'0 min'};
+const clk=t=>{const d=new Date(t),n=new Date();const same=d.toDateString()===n.toDateString(),tom=new Date(n.getFullYear(),n.getMonth(),n.getDate()+1).toDateString()===d.toDateString();return`${same?'aujourd\'hui':tom?'demain':d.toLocaleDateString('fr-FR',{weekday:'short',day:'numeric'})} ${pad(d.getHours())}:${pad(d.getMinutes())}`};
+const localInput=t=>{const d=new Date(t);return`${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}T${pad(d.getHours())}:${pad(d.getMinutes())}`};
+const totalMin=()=>(cur.steps||[]).reduce((a,x)=>a+(x[2]||0),0);
+function preheatMin(){return $('four').value==='ooni'?25:45}
+function planStart(){
+ const tot=totalMin()*60000;
+ if($('tmMode').value==='eat'){const v=$('tmEat').value;if(!v)return null;const[d,h]=v.split('T'),[y,m,dd]=d.split('-').map(Number),[hh,mi]=h.split(':').map(Number);return new Date(y,m-1,dd,hh,mi).getTime()-tot}
+ return Date.now();
+}
+function tmInfo(){
+ if(!$('tmEat').value){const t=Date.now()+totalMin()*60000;$('tmEat').value=localInput(Math.ceil(t/1800000)*1800000)}
+ $('tmEatBox').hidden=$('tmMode').value!=='eat';
+ const st=planStart();if(st==null){$('tmInfo').textContent='';return}
+ const late=st<Date.now()-60000,end=st+totalMin()*60000;
+ $('tmInfo').innerHTML=`Durée totale : <b style="color:var(--ink)">${esc(dur(totalMin()))}</b>. Début ${esc(clk(st))}, cuisson ${esc(clk(end))}.`+(late?`<br><b style="color:var(--red2)">Trop tard pour cette heure : il aurait fallu commencer ${esc(clk(st))}.</b>`:'')+'<br>Gardez la page ouverte pour entendre l\'alarme : un téléphone en veille ne sonne pas.';
+ $('tmGo').disabled=late;
+}
+function tmSave(){if(T)T.maj=Date.now();try{localStorage.setItem(TMK,JSON.stringify(T))}catch{} if(db)db.doc('minuteur/actif').set(T?{...T,actif:true}:{actif:false,maj:Date.now()}).catch(()=>{})}
+function beep(){try{actx=actx||new(window.AudioContext||window.webkitAudioContext)();const t=actx.currentTime;[0,.35,.7].forEach(d=>{const o=actx.createOscillator(),gn=actx.createGain();o.frequency.value=880;gn.gain.setValueAtTime(.0001,t+d);gn.gain.exponentialRampToValueAtTime(.3,t+d+.02);gn.gain.exponentialRampToValueAtTime(.0001,t+d+.3);o.connect(gn).connect(actx.destination);o.start(t+d);o.stop(t+d+.32)})}catch{} try{navigator.vibrate&&navigator.vibrate([300,150,300])}catch{}
+ const b=$('tmBar');b.classList.remove('ring');void b.offsetWidth;b.classList.add('ring')}
+const nm=x=>x.l==='Cuisson'?'Cuisson':x.t.split(/ : |[.,(]/)[0].trim();
+function tmIdx(now){let i=0;T.s.forEach((x,k)=>{if(x.at<=now)i=k});return i}
+function tmDraw(){
+ if(!T){$('tmBar').hidden=true;document.title='Calculateur de pâte à pizza';return}
+ const now=Date.now(),i=tmIdx(now),s=T.s[i],nx=T.s[i+1],end=nx?nx.at:s.at;
+ if(i!==T.last){if(T.last!=null&&T.last<i)beep();T.last=i;tmSave()}
+ const ph=T.ph&&!T.phDone&&now>=T.ph.at;if(ph){T.phDone=1;beep();toast(T.ph.txt);tmSave()}
+ $('tmBar').hidden=false;
+ $('tmStepN').textContent=`${T.titre} · étape ${i+1} sur ${T.s.length}`;
+ $('tmStep').textContent=s.l==='Cuisson'?'C\'est l\'heure de cuire !':nm(s);
+ $('tmTxt').textContent=s.t;
+ const left=Math.max(0,end-now),sec=Math.floor(left/1000);
+ $('tmLeft').textContent=!nx?'🍕':sec>=3600?`${Math.floor(sec/3600)} h ${pad(Math.floor(sec%3600/60))}`:`${pad(Math.floor(sec/60))}:${pad(sec%60)}`;
+ $('tmNext').textContent=nx?`puis ${nm(nx)} · ${clk(nx.at)}`:'Bonne dégustation';
+ const span=nx?nx.at-s.at:1;$('tmProg').style.width=nx?Math.min(100,100*(now-s.at)/span)+'%':'100%';
+ $('tmDone').textContent=nx?'Étape terminée':'Noter cet essai';
+ $('tmList').innerHTML=T.s.map((x,k)=>`<li class="${k<i?'done':k===i?'now':''}"><span>${esc(clk(x.at))}</span><span>${esc(x.t)}</span></li>`).join('')+(T.ph?`<li class="${T.phDone?'done':''}"><span>${esc(clk(T.ph.at))}</span><span>${esc(T.ph.txt)}</span></li>`:'');
+ document.title=nx?`${$('tmLeft').textContent} · ${nm(s)}`:'C\'est l\'heure de cuire !';
+}
+function tmRun(){clearInterval(tick);if(T){tick=setInterval(tmDraw,1000)}tmDraw()}
+function tmShift(from,ms){for(let k=from;k<T.s.length;k++)T.s[k].at+=ms;if(T.ph)T.ph.at+=ms}
+$('tmMode').addEventListener('change',tmInfo);$('tmEat').addEventListener('input',tmInfo);
+$('tmGo').addEventListener('click',()=>{
+ const st=planStart();if(st==null)return;
+ try{actx=actx||new(window.AudioContext||window.webkitAudioContext)();actx.resume&&actx.resume()}catch{}
+ let at=st;const s=(cur.steps||[]).map(([l,t,m])=>{const x={l,t,at};at+=(m||0)*60000;return x});
+ const cuis=s[s.length-1].at,hasPh=!curStyle().etapes;
+ T={titre:$('rTitre').textContent,s,ph:hasPh?{at:cuis-preheatMin()*60000,txt:`Préchauffer ${$('four').value==='ooni'?'l\'Ooni':'le four avec la pierre'} maintenant (${preheatMin()} min avant la cuisson).`}:null,last:null,maj:Date.now()};
+ T.last=tmIdx(Date.now());tmSave();tmRun();window.scrollTo({top:0});
+});
+$('tmDone').addEventListener('click',()=>{if(!T)return;const now=Date.now(),i=tmIdx(now);
+ if(i>=T.s.length-1){T=null;tmSave();tmRun();$('btnTest').click();return}
+ tmShift(i+1,now-T.s[i+1].at);T.last=i+1;tmSave();tmDraw()});
+$('tmPlus').addEventListener('click',()=>{if(!T)return;const i=tmIdx(Date.now());tmShift(i+1,600000);tmSave();tmDraw();toast('Étape prolongée de 10 min')});
+$('tmStop').addEventListener('click',()=>{const b=$('tmStop');if(!b.dataset.c){b.dataset.c=1;b.textContent='Confirmer l\'arrêt ?';setTimeout(()=>{delete b.dataset.c;b.textContent='Arrêter'},4000);return}delete b.dataset.c;b.textContent='Arrêter';T=null;tmSave();tmRun()});
+$('tmCopy').addEventListener('click',async()=>{if(!T)return;const t=[T.titre,...T.s.map(x=>`${clk(x.at)} — ${x.t}`),...(T.ph?[`${clk(T.ph.at)} — ${T.ph.txt}`]:[])].join('\n');try{await navigator.clipboard.writeText(t);toast('Horaires copiés')}catch{toast('Copie refusée par le navigateur')}});
+try{T=JSON.parse(localStorage.getItem(TMK)||'null')}catch{T=null}
+
+/* ---------- Import ---------- */
+let mode='yt',sample=null,img=null,ctl=null,draft=null;
+document.querySelectorAll('[data-m]').forEach(b=>b.addEventListener('click',()=>{
+ mode=b.dataset.m;document.querySelectorAll('[data-m]').forEach(x=>x.setAttribute('aria-selected',x===b));
+ document.querySelectorAll('[data-p]').forEach(p=>p.hidden=p.dataset.p!==mode);$('impMsg').textContent='';
+}));
+function setImg(file){if(!file||!file.type.startsWith('image/'))return;img=file;const u=URL.createObjectURL(file);$('phImg').src=u;$('phImg').hidden=false}
+$('ph').addEventListener('change',e=>setImg(e.target.files[0]));
+$('ytUrl').addEventListener('input',()=>{const u=safeUrl($('ytUrl').value.trim());$('ytOpen').hidden=!u;if(u)$('ytOpen').href=u});
+$('drop').addEventListener('dragover',e=>e.preventDefault());
+$('drop').addEventListener('drop',e=>{e.preventDefault();setImg(e.dataTransfer.files[0])});
+
+const SCHEMA=`Réponds UNIQUEMENT avec un objet JSON de cette forme :
+{"nom":string,"auteur":string,"style":string,"source":string (URL https ou ""),
+"n":nombre de pâtons,"w":poids d'un pâton en g,"hyd":hydratation % sur farine,"sel":% sel,"huile":% huile,"sucre":% sucre ou malt,
+"lev":"fraiche"|"active"|"instant"|"levain","levPct":% de levure (ou de levain) sur la farine totale, ou null si inconnu,
+"ambH":heures à température ambiante (total, hors préferment),"ambT":°C ambiante,"frigoH":heures au réfrigérateur,
+"pref":"aucun"|"poolish"|"biga","prefPct":% de la farine dans le préferment,"prefHyd":hydratation du préferment %,"prefH":heures de préferment,"prefT":°C du préferment,
+"notes":"étapes clés en français, concises (farine utilisée, pétrissage, mise en boule, cuisson)","confiance":"haute"|"moyenne"|"basse"}
+Convertis les grammes en pourcentages du boulanger (farine = 100 %). Si un nombre de pâtons ou un poids manque, déduis-le du total de pâte ou mets n=4, w=250. N'invente pas : si une valeur n'est pas donnée, mets une valeur typique du style et baisse la confiance.`;
+
+$('btnImp').addEventListener('click',async()=>{
+ const m=$('impMsg');m.className='msg';$('impSrc').innerHTML='';
+ if(!sample){m.className='msg err';m.textContent='La lecture automatique n\'est pas disponible ici. Vous pouvez saisir la recette à la main dans le calculateur puis l\'enregistrer.';return}
+ let prompt,opts={modelTier:'default'};
+ if(mode==='yt'){const u=$('ytUrl').value.trim(),t=$('ytTxt').value.trim();if(!u&&!t){m.textContent='Collez le lien ou la description de la vidéo.';return}
+  prompt=`Voici une vidéo YouTube de recette de pâte à pizza.\nLien : ${u||'(aucun)'}\nTexte fourni par l'utilisateur (titre, description ou transcription) :\n${t||'(aucun)'}\n\nRetrouve la recette (cherche la vidéo et sa description sur le web si le texte ne suffit pas) et extrais-la.\n${SCHEMA}\nAjoute "sources":[{"url":..., "title":...}].`;
+  opts.webSearch=!!(await sample.limits()).webSearch;}
+ else if(mode==='photo'){if(!img){m.textContent='Choisissez d\'abord une photo.';return}
+  const lim=await sample.limits();if(!lim.images){m.className='msg err';m.textContent='La lecture d\'images n\'est pas disponible pour ce compte.';return}
+  prompt=`L'image jointe montre une recette de pâte à pizza (capture d'écran, page de livre, note manuscrite ou tableau). Lis-la et extrais-la.\n${SCHEMA}`;opts.images=[img];}
+ else if(mode==='cherche'){const q=$('qPizz').value.trim();if(!q){m.textContent='Indiquez le pizzaiolo ou la recette.';return}
+  prompt=`Trouve la recette de pâte à pizza suivante, publiée par un pizzaiolo (de préférence sur sa chaîne YouTube ou son site) : « ${q} ». Donne les quantités telles qu'il les publie.\n${SCHEMA}\nAjoute "sources":[{"url":..., "title":...}] avec les pages réellement consultées.`;
+  opts.webSearch=!!(await sample.limits()).webSearch;}
+ else{const t=$('txt').value.trim();if(!t){m.textContent='Collez le texte de la recette.';return}
+  prompt=`Voici une recette de pâte à pizza :\n${t}\n\n${SCHEMA}`;}
+ ctl=new AbortController();opts.signal=ctl.signal;
+ $('btnImp').disabled=true;$('btnStop').hidden=false;m.textContent=opts.webSearch?'Recherche et lecture de la recette…':'Lecture de la recette…';
+ try{
+  const v=await sample.json(prompt,opts);
+  if(!v||typeof v!=='object')throw{message:'Réponse illisible'};
+  fillDraft(v);
+  if(mode==='yt'&&!v.source&&safeUrl($('ytUrl').value.trim()))$('fSource').value=$('ytUrl').value.trim();
+  m.textContent=`Recette lue (confiance ${v.confiance||'moyenne'}). Vérifiez la fiche.`;
+  const s=Array.isArray(v.sources)?v.sources.filter(x=>safeUrl(x&&x.url)).slice(0,5):[];
+  $('impSrc').innerHTML=s.length?'<p class="note" style="margin:6px 0 2px">Sources</p>'+s.map(x=>`<a href="${esc(x.url)}" target="_blank" rel="noopener">${esc(x.title||x.url)}</a>`).join(''):'';
+ }catch(e){
+  m.className='msg err';
+  m.textContent=e?.code==='not_granted'?'Accès à Claude refusé : la lecture automatique est désactivée.':e?.code==='rate_limited'?'Trop de demandes pour le moment, réessayez dans quelques minutes.':e?.name==='AbortError'?'Arrêté.':'Impossible de lire la recette : '+(e?.message||'erreur');
+ }finally{$('btnImp').disabled=false;$('btnStop').hidden=true;ctl=null}
+});
+$('btnStop').addEventListener('click',()=>ctl&&ctl.abort());
+
+const clampN=(v,a,b,d)=>{v=parseFloat(v);return isFinite(v)?Math.min(b,Math.max(a,v)):d};
+function fillDraft(v){
+ const lev=['fraiche','active','instant','levain'].includes(v.lev)?v.lev:'fraiche';
+ const pref=['aucun','poolish','biga'].includes(v.pref)?v.pref:'aucun';
+ draft={n:Math.round(clampN(v.n,1,200,4)),w:clampN(v.w,50,3000,250),hyd:clampN(v.hyd,45,100,65),sel:clampN(v.sel,0,5,2.5),huile:clampN(v.huile,0,10,0),sucre:clampN(v.sucre,0,10,0),
+  lev,levPct:v.levPct==null||v.levPct===''?'':clampN(v.levPct,0,40,''),ambH:clampN(v.ambH,0,72,4),ambT:clampN(v.ambT,12,35,22),frigoH:clampN(v.frigoH,0,120,0),frigoT:4,
+  pref,prefPct:clampN(v.prefPct,5,100,30),prefHyd:clampN(v.prefHyd,40,110,100),prefH:clampN(v.prefH,1,48,16),prefT:clampN(v.prefT,4,30,18)};
+ $('fNom').value=String(v.nom||'Recette importée').slice(0,120);$('fAuteur').value=String(v.auteur||'').slice(0,80);
+ $('fStyle').value=String(v.style||'').slice(0,60);$('fSource').value=safeUrl(v.source)||'';$('fNotes').value=String(v.notes||'').slice(0,3000);
+ const d=draft;
+ $('fResume').textContent=`${d.n} × ${d.w} g · hydratation ${d.hyd} % · sel ${d.sel} %${d.huile?` · huile ${d.huile} %`:''} · ${NOM[d.lev]}${d.levPct!==''?` ${d.levPct} %`:''}${d.pref!=='aucun'?` · ${d.pref} ${d.prefPct} %`:''} · ${d.ambH} h ambiante${d.frigoH?` + ${d.frigoH} h froid`:''}`;
+ $('fiche').hidden=false;
+}
+function draftRecipe(){return{four:$('four').value,essais:[],ref:false,ui:{taille:'libre',quand:'libre'},nom:$('fNom').value.trim()||'Recette importée',auteur:$('fAuteur').value.trim(),style:$('fStyle').value.trim(),source:safeUrl($('fSource').value.trim()),notes:$('fNotes').value.trim(),params:{...draft}}}
+$('fSave').addEventListener('click',()=>{if(!draft)return;saveRecipe(draftRecipe());$('fiche').hidden=true;draft=null;document.querySelector('[data-tab=mes]').click()});
+$('fLoad').addEventListener('click',()=>{if(!draft)return;$('style').value='';cur.mineId=null;setForm({...DEF,...draft});$('taille').value='libre';$('quand').value='libre';showDims();cur.titre=$('fNom').value||'Recette importée';calc();$('rTitre').textContent=cur.titre;$('calcul').scrollIntoView()});
+
+/* ---------- Démarrage ---------- */
+$('style').value='napo';applyStyle('napo');
+renderCards();tmRun();
+$('storeNote').textContent=APP?'Vos recettes et photos sont gardées sur ce téléphone. Sauvegardez-les dans un fichier de temps en temps.':'Vos recettes sont gardées sur cet appareil.';
+if(APP){$('impApp').hidden=false;document.querySelector('#importer .tabs').style.display='none';document.querySelector('#importer .imp').style.display='none';$('btnFile').hidden=false;$('codeFileL').hidden=false;$('appLink').hidden=true;
+ if('serviceWorker' in navigator&&/^https:|localhost/.test(location.href))navigator.serviceWorker.register('sw.js').catch(()=>{});
+ let ip=null;addEventListener('beforeinstallprompt',e=>{e.preventDefault();ip=e;$('instBox').hidden=false});
+ $('btnInstall').addEventListener('click',async()=>{if(!ip)return;ip.prompt();await ip.userChoice.catch(()=>{});ip=null;$('instBox').hidden=true});
+ addEventListener('appinstalled',()=>{$('instBox').hidden=true;toast('Application installée')});}
+const carnetJSON=()=>({app:'pate-pizza',v:1,date:new Date().toISOString(),recettes:mes.map(r=>({...r,essais:(r.essais||[]).map(e=>{const{ph,...o}=e;return o})}))});
+$('btnExp').addEventListener('click',async()=>{if(!mes.length){toast('Votre carnet est vide');return}
+ const t=JSON.stringify(carnetJSON());
+ try{await navigator.clipboard.writeText(t);toast(`Carnet copié (${mes.length} recette${mes.length>1?'s':''}, sans les photos)`)}catch{$('codeIn').value=t;$('codeIn').select();toast('Copie bloquée : le texte est dans la case « Carnet copié », copiez-le')}});
+const b64=b=>new Promise(r=>{const f=new FileReader();f.onload=()=>r(f.result);f.onerror=()=>r(null);f.readAsDataURL(b)});
+$('btnFile').addEventListener('click',async()=>{if(!mes.length){toast('Votre carnet est vide');return}
+ const o={...carnetJSON(),recettes:mes,photos:{}};
+ for(const r of mes)for(const e of r.essais||[])if(e.ph&&String(e.ph).startsWith('local:')){try{const b=await idbGet(e.ph);if(b)o.photos[e.ph]=await b64(b)}catch{}}
+ const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(o)],{type:'application/json'}));a.download='carnet-pizza-'+today()+'.json';document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},1000);toast('Sauvegarde téléchargée')});
+async function addCarnet(text){
+ let o;try{o=JSON.parse(text)}catch{toast('Ce texte n\'est pas un carnet copié');return}
+ const list=Array.isArray(o)?o:Array.isArray(o?.recettes)?o.recettes:o&&o.nom?[o]:[];
+ const ok=list.filter(r=>r&&typeof r==='object'&&typeof r.nom==='string'&&r.params&&typeof r.params==='object');
+ if(!ok.length){toast('Aucune recette trouvée dans ce texte');return}
+ if(o.photos&&APP)for(const[k,u]of Object.entries(o.photos))if(k.startsWith('local:')&&/^data:image\//.test(u)){try{await idbPut(k,await(await fetch(u)).blob())}catch{}}
+ let nN=0,nM=0;
+ for(const r0 of ok){const r=JSON.parse(JSON.stringify(r0));r.id=String(r.id||('r'+Date.now().toString(36)+Math.random().toString(36).slice(2,6))).slice(0,60);
+  r.essais=(Array.isArray(r.essais)?r.essais:[]).filter(e=>e&&typeof e==='object').map(e=>{if(e.ph&&!(APP?String(e.ph).startsWith('local:'):!String(e.ph).startsWith('local:')))delete e.ph;return e});
+  const ex=mes.find(m=>m.id===r.id);
+  if(ex){const ts=new Set((ex.essais||[]).map(e=>e.ts));r.essais=[...(ex.essais||[]),...r.essais.filter(e=>!ts.has(e.ts))];r.ref=ex.ref||r.ref;nM++}else nN++;
+  if(r.ref&&mes.some(m=>m.id!==r.id&&m.ref&&catOf(m).key===catOf(r).key))r.ref=false;
+  await saveRecipe(r,true)}
+ toast([nN&&`${nN} recette${nN>1?'s':''} ajoutée${nN>1?'s':''}`,nM&&`${nM} recette${nM>1?'s':''} complétée${nM>1?'s':''}`].filter(Boolean).join(', '));$('codeIn').value='';
+ document.querySelector('[data-tab=mes]').click();$('recettes').scrollIntoView();
+}
+$('codeAdd').addEventListener('click',()=>{const t=$('codeIn').value.trim();if(!t){toast('Collez d\'abord un carnet copié');return}addCarnet(t)});
+$('codeFile').addEventListener('change',async e=>{const f=e.target.files[0];if(f)addCarnet(await f.text());e.target.value=''});
+window.claude?.use?.('sample').then(s=>{sample=s;if(!s){$('impMsg').textContent='La lecture automatique n\'est pas disponible dans cette vue.'}}).catch(()=>{});
+window.claude?.use?.('db').then(d=>{
+ if(!d)return;db=d;
+ db.doc('minuteur/actif').get().then(sn=>{if(!sn.exists)return;const v=sn.data();if(v.actif&&v.s&&(!T||(v.maj||0)>(T.maj||0))){const{actif,...rest}=v;T=JSON.parse(JSON.stringify(rest));tmRun()}else if(!v.actif&&T&&(v.maj||0)>(T.maj||0)){T=null;tmRun()}}).catch(()=>{});
+ const t=setTimeout(()=>{$('storeNote').textContent='Connexion à vos recettes lente…'},10000);
+ db.collection('recettes').onSnapshot(snap=>{clearTimeout(t);
+  const local=lsGet();
+  mes=snap.docs.map(x=>x.data()).filter(Boolean).sort((a,b)=>(b.cree||0)-(a.cree||0));
+  $('storeNote').textContent='Vos recettes sont enregistrées dans votre compte et vous suivent sur tous vos appareils.';
+  if(!snap.metadata?.fromCache&&local.length){local.forEach(r=>{if(!mes.find(m=>m.id===r.id))db.doc('recettes/'+r.id).set(r).catch(()=>{})});lsSet([])}
+  renderCards();updStat();
+ },err=>{clearTimeout(t);db=null;$('storeNote').textContent='Recettes gardées sur cet appareil (compte indisponible).'});
+}).catch(()=>{});
+}
+</script>
+<script type="module">const h=self.claude?.hot,$=i=>document.getElementById(i),v=e=>/checkbox|radio/.test(e.type)?e.checked:e.value,was={},t={},L=new Promise(r=>addEventListener('DOMContentLoaded',r)).then(()=>document.querySelectorAll('input,textarea,select').forEach(e=>{if(/^[cr]|-o/.test(e.type)||!/[^a-z](file|select-m.*|pass(wd|words?|code|phrase|port)?|pwd|[a-z]*(secret|token)|(api|private)[\W_]*keys?|cc(n.*)?|(credit|debit)?card(n.*)?|cv[vc]|security[\W_]*(code|num.*)|ssn|iban|pin(code)?|t?otp|(account|routing)[\W_]*n(um(ber)?|o)|one-time)[^a-z]/i.test(['',e.type,e.id,e.name,e.autocomplete,e.ariaLabel,e.placeholder,e.labels?.[0]?.textContent,''].join().replace(/[A-Z]+/g,c=>' '+c)))was[e.id]=v(e)}));let n=0;for(const x of['keydown','pointerdown'])addEventListener(x,e=>e.isTrusted&&(n=0),true);addEventListener('input',e=>{t[e.target.id]=1;h?.snapshot(()=>({_:Object.keys(t).filter(i=>i in was&&$(i)).map(i=>[i,was[i],v($(i))]),n:n+1}))},true);h?.ready(async d=>{await L;if((n=d.n|0)<9)d._?.forEach(([i,a,b])=>{const e=$(i),c=e&&v(e);if(e&&was[i]===a&&c!==b)if(b===!!b)e.click();else if(e.value=b,e.value!==b)e.value=c;else for(const x of['input','change'])e.dispatchEvent(new Event(x,{bubbles:true}))})})</script>
+</body>
+</html>
