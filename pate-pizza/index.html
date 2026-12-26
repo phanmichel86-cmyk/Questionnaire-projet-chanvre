@@ -426,6 +426,14 @@ const STYLES=[
  {id:'levain',nom:'Napolitaine au levain',style:'Napolitaine',fmt:'rond',tf:0.36,chaud:1,hyd:66,sel:2.8,huile:0,sucre:0,lev:'levain',pref:'aucun',notes:'Levain rafraîchi 4 à 6 h avant, utilisé au pic d\'activité. Préférez « Demain » ou plus.'},
  {id:'maison',nom:'Pizza maison classique',style:'Maison',fmt:'rond',tf:0.34,chaud:0,hyd:62,sel:2.5,huile:2,sucre:1,pref:'aucun',notes:'Pâte facile, l\'huile et le sucre aident la coloration au four traditionnel.'},
  {id:'ny',nom:'New York',style:'New York',fmt:'rond',tf:0.31,chaud:0,hyd:63,sel:2,huile:2.5,sucre:1.5,pref:'aucun',notes:'Farine forte. Étaler finement. Meilleure après 2 à 3 jours au frigo.'},
+ {id:'nyComplete',nom:'New York semi-complète',style:'New York',fmt:'rond',tf:0.31,chaud:0,hyd:61,sel:3.2,huile:3,sucre:2,lev:'instant',levPct:0.5,ambH:4,ambT:22,frigoH:44,frigoT:4,pref:'aucun',
+  notes:'Recette à tester. Farine : 15 % de farine complète, le reste en farine de gruau ou farine à pain (forte). Hydratation basse pour compenser la farine complète. Levure sèche instantanée, sucre 2 % et 48 h de frigo : valeurs choisies, absentes de la recette d\'origine. Cuisson encore à mettre au point.',
+  etapes:r=>{const amb=num('ambH'),av=Math.min(1,amb),ap=Math.max(0,amb-av),fr=num('frigoH');return[
+   ['15 min',`Mélanger à vitesse lente ${g(r.flour*0.85)} g de farine de gruau et ${g(r.flour*0.15)} g de farine complète avec l'eau et la levure. Ajouter ensuite le sel, puis l'huile d'olive. Pétrir jusqu'à une pâte lisse.`,15],
+   ...(av?[[hm(av),`Repos à température ambiante, puis mise en boules de ${g(r.w)} g dans des boîtes huilées et fermées.`,av*60]]:[]),
+   ...(fr?[[hm(fr),`Fermentation lente au réfrigérateur (${g(num('frigoT'))} °C).`,fr*60]]:[]),
+   ...(ap?[[hm(ap),'Le jour même : sortir les pâtons du frigo pour finir leur pousse à température ambiante, jusqu\'à ce qu\'ils soient souples et gonflés.',ap*60]]:[]),
+   ['Façonnage','Étirer à la main, grande et fine, en gardant un petit bord. Sauce tomate, mozzarella.',10]]}},
  {id:'tonda',nom:'Romaine fine et croustillante',style:'Romaine',fmt:'rond',tf:0.25,chaud:0,hyd:58,sel:2.5,huile:4,sucre:0,pref:'aucun',notes:'Étaler au rouleau très finement.'},
  {id:'teglia',nom:'Pizza en plaque romaine (teglia)',style:'Romaine en plaque',fmt:'plaque',tf:0.70,chaud:0,hyd:80,sel:2.5,huile:3,sucre:0,pref:'biga',prefPct:50,prefHyd:50,prefH:18,prefT:18,notes:'Rabats toutes les 30 min pendant 2 h. Pâte très hydratée : mains mouillées.'},
  {id:'detroit',nom:'Detroit (moule épais)',style:'Detroit',fmt:'plaque',tf:0.75,chaud:0,hyd:72,sel:2.2,huile:2,sucre:1,pref:'aucun',notes:'Fromage jusqu\'aux bords pour la croûte caramélisée.'}
@@ -490,13 +498,15 @@ function rond(o){
  if(o.basil)v+=inDisk(0,R-cw-8,o.basil,s+2,(x,y,q)=>leaf(x.toFixed(1),y.toFixed(1),Math.round(q()*180)));
  return v;
 }
+let NYIN='';
 const W=(inner,badge)=>`<svg viewBox="0 0 120 90" aria-hidden="true">${inner}${badge?`<circle cx="102" cy="16" r="12" fill="#c8231c"/><text x="102" y="20.5" text-anchor="middle" font-family="Archivo Black,sans-serif" font-size="11" fill="#fff">${badge}</text>`:''}</svg>`;
 const ILL={
  napo:()=>W(rond({crust:'#e9b874',cw:9,char:14,puff:1,moz:6,basil:4,seed:11})),
  napoPoolish:()=>W(rond({crust:'#efc07c',cw:13,char:22,puff:1,moz:5,basil:3,seed:23})),
  levain:()=>W(rond({crust:'#c98b4f',cw:10,char:18,puff:1,moz:5,basil:2,seed:31,top:r=>inDisk(0,r-6,7,5,(x,y)=>`<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="2.6" fill="#2b2523"/><circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="1" fill="#6b5f58"/>`)})),
  maison:()=>W(rond({crust:'#e2a95d',cw:6,cheeseAll:'#f4cf72',seed:41,top:r=>inDisk(0,r-6,6,9,(x,y,q)=>`<rect x="${(x-4).toFixed(1)}" y="${(y-3).toFixed(1)}" width="8" height="6" rx="1.5" fill="#e79a9a" transform="rotate(${Math.round(q()*60)} ${x.toFixed(1)} ${y.toFixed(1)})"/>`)+inDisk(0,r-6,5,13,(x,y)=>`<path d="M${(x-3.5).toFixed(1)} ${y.toFixed(1)}a3.5 3 0 0 1 7 0z" fill="#c9b08f"/><rect x="${(x-1).toFixed(1)}" y="${y.toFixed(1)}" width="2" height="3" fill="#c9b08f"/>`)})),
- ny:()=>W(`<path d="M60 86 L14 20 Q60 0 106 20 Z" fill="#000" opacity=".12" transform="translate(2 3)"/><path d="M60 84 L16 20 Q60 2 104 20 Z" fill="#f2c55e"/><path d="M16 20 Q60 2 104 20" fill="none" stroke="#d9984e" stroke-width="9" stroke-linecap="round"/><path d="M25 30 Q60 18 95 30" fill="none" stroke="#e5ad4c" stroke-width="2" opacity=".6"/>`+[[48,32],[70,30],[58,48],[44,52],[72,50],[60,66]].map(([x,y])=>`<circle cx="${x}" cy="${y}" r="6" fill="#b3301f"/><circle cx="${x-1.5}" cy="${y-1.5}" r="1.6" fill="#d9573f"/>`).join('')),
+ nyComplete:()=>(ILL.ny(),W(NYIN,'15%')),
+ ny:()=>W(NYIN=`<path d="M60 86 L14 20 Q60 0 106 20 Z" fill="#000" opacity=".12" transform="translate(2 3)"/><path d="M60 84 L16 20 Q60 2 104 20 Z" fill="#f2c55e"/><path d="M16 20 Q60 2 104 20" fill="none" stroke="#d9984e" stroke-width="9" stroke-linecap="round"/><path d="M25 30 Q60 18 95 30" fill="none" stroke="#e5ad4c" stroke-width="2" opacity=".6"/>`+[[48,32],[70,30],[58,48],[44,52],[72,50],[60,66]].map(([x,y])=>`<circle cx="${x}" cy="${y}" r="6" fill="#b3301f"/><circle cx="${x-1.5}" cy="${y-1.5}" r="1.6" fill="#d9573f"/>`).join('')),
  tonda:()=>W(rond({crust:'#c98a45',cw:3.5,char:10,moz:7,basil:3,seed:97,top:r=>inDisk(0,r-4,9,3,(x,y)=>`<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="1.2" fill="#8c2a17"/>`)})),
  teglia:()=>W(`<rect x="8" y="12" width="104" height="70" rx="5" fill="#000" opacity=".12" transform="translate(2 2)"/><rect x="8" y="12" width="104" height="70" rx="5" fill="#5e5a57"/><rect x="12" y="16" width="96" height="62" rx="3" fill="#e3ad62"/>`+
   [[14,18,'#c8321e'],[46,18,'#f4cf72'],[78,18,'#c8321e'],[14,48,'#f4cf72'],[46,48,'#c8321e'],[78,48,'#f4cf72']].map(([x,y,c],i)=>`<rect x="${x}" y="${y}" width="28" height="26" rx="2" fill="${c}"/>`+(i%2?`<circle cx="${x+9}" cy="${y+9}" r="3" fill="#b3301f"/><circle cx="${x+19}" cy="${y+17}" r="3" fill="#b3301f"/>`:`<ellipse cx="${x+10}" cy="${y+10}" rx="4" ry="3" fill="#fff8e8"/>${leaf(x+19,y+17,30)}`)).join('')+`<path d="M44 16v62M76 16v62M12 46h96" stroke="#c48a45" stroke-width="2"/>`),
@@ -506,7 +516,7 @@ const ILL={
  'pro:mormile':()=>W(rond({crust:'#e9b874',cw:9,char:16,puff:1,moz:7,basil:3,seed:67}),'YM'),
  '':()=>W(`<rect x="0" y="0" width="120" height="90" fill="none"/><circle cx="60" cy="45" r="30" fill="#f3dcc0" stroke="#d9b48c" stroke-width="2"/><path d="M50 52l18-18 5 5-18 18-7 2z" fill="#c8231c"/><path d="M48 59l2-7 5 5z" fill="#3a2214"/>`)
 };
-const SHORT={napo:'Bords gonflés, Ooni',napoPoolish:'Encore plus aérée',levain:'Saveur plus acidulée',maison:'Facile, four traditionnel',ny:'Grande et fine',tonda:'Très fine et croustillante',teglia:'En plaque, très aérée',detroit:'Épaisse, bords caramélisés','pro:vito10':'Vito Iacopelli · votre vidéo','pro:vito':'Vito Iacopelli','pro:mormile':'Yoann Mormile','':'Mes propres réglages'};
+const SHORT={napo:'Bords gonflés, Ooni',napoPoolish:'Encore plus aérée',levain:'Saveur plus acidulée',maison:'Facile, four traditionnel',ny:'Grande et fine',nyComplete:'À tester · 48 h au frigo',tonda:'Très fine et croustillante',teglia:'En plaque, très aérée',detroit:'Épaisse, bords caramélisés','pro:vito10':'Vito Iacopelli · votre vidéo','pro:vito':'Vito Iacopelli','pro:mormile':'Yoann Mormile','':'Mes propres réglages'};
 function tiles(){
  const v=$('style').value;
  const t=(id,nom)=>`<button type="button" class="tile" role="radio" aria-checked="${v===id}" data-st="${esc(id)}">${ILL[id]?ILL[id]():''}<b>${esc(nom)}</b><small>${esc(SHORT[id]||'')}</small></button>`;
@@ -641,9 +651,9 @@ function setForm(o){P.forEach(k=>{if(o[k]!==undefined&&o[k]!==null&&$(k))$(k).va
 function applyStyle(id){
  cur.titre=null;cur.mineId=null;
  if(id.startsWith('pro:')){const x=PROS.find(p=>'pro:'+p.id===id);if(!x)return;const {n,w,...rest}=x.p;setForm({...DEF,lev:'fraiche',levPct:'',...rest});$('quand').value='libre';const w0=$('taille').value;if(w0[0]==='p'||w0==='libre')$('taille').value='r30'}
- else{const s=STYLES.find(x=>x.id===id);if(!s)return;const keepLev=$('lev').value==='levain'?'fraiche':$('lev').value;setForm({...DEF,lev:s.lev||keepLev,...s,levPct:''});
+ else{const s=STYLES.find(x=>x.id===id);if(!s)return;const keepLev=$('lev').value==='levain'?'fraiche':$('lev').value;setForm({...DEF,lev:s.lev||keepLev,...s,levPct:s.levPct??''});
   const was=$('taille').value;if(s.fmt==='plaque'&&was[0]==='r')$('taille').value=s.id==='detroit'?'p25x35':'p30x40';if(s.fmt==='rond'&&(was[0]==='p'||was==='perso'))$('taille').value='r30';
-  if($('quand').value==='libre')$('quand').value='q24';timeSet()}
+  if(s.etapes)$('quand').value='libre';else{if($('quand').value==='libre')$('quand').value='q24';timeSet()}}
  showDims();sizeW();calc()}
 $('style').addEventListener('change',e=>applyStyle(e.target.value));
 $('tiles').addEventListener('click',e=>{const b=e.target.closest('[data-st]');if(!b)return;const id=b.dataset.st;$('style').value=id;if(id)applyStyle(id);else{cur.titre=null;cur.mineId=null;$('adv').open=true;calc()}});
